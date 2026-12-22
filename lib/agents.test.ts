@@ -13,6 +13,7 @@ afterEach(() => {
   globalThis.fetch = realFetch;
   process.env.FAKE_AI = "true";
   delete process.env.JUDGE_CROSS_EXAMINE;
+  delete process.env.LLM_JUDGE_MODEL;
 });
 
 function jsonResponse(payload: unknown): Response {
@@ -264,4 +265,72 @@ test("judge per-criterion partial fallback: one invalid criterion does not downg
   assert.equal(v1.source, "ai", "valid criterion C1 stays AI");
   assert.equal(v1.upperHand, "a");
   assert.equal(v2.source, "fallback", "only malformed criterion C2 falls back");
+});
+
+test("role-based model routing: LLM_JUDGE_MODEL overrides model only for Judge calls", async () => {
+  enableLive();
+  process.env.JUDGE_CROSS_EXAMINE = "false";
+  process.env.LLM_MODEL = "fast-advocate-model";
+  process.env.LLM_JUDGE_MODEL = "strong-judge-model";
+  const seenModels = new Map<string, string[]>();
+
+  globalThis.fetch = (async (_url: unknown, init?: { body?: string }) => {
+    const body = JSON.parse(init?.body ?? "{}");
+    const system: string = body.messages[0].content;
+    const user = JSON.parse(body.messages[1].content);
+    const role = system.startsWith("You read a project brief")
+      ? "criteria"
+      : system.includes("reply once")
+        ? "rebuttal"
+        : system.startsWith("You compare")
+          ? "judge"
+          : "advocate";
+    seenModels.set(role, [...(seenModels.get(role) ?? []), body.model]);
+
+    if (role === "criteria") {
+      return jsonResponse({
+        criteria: [
+          { name: "Problem and users", description: "Clear user evidence." },
+          { name: "Testing", description: "Proof it works." },
+        ],
+      });
+    }
+    if (role === "rebuttal") {
+      return jsonResponse({
+        reply: "Each project has concrete evidence.",
+        learn: "Test with real users next.",
+        learn_criterion_id: "C2",
+      });
+    }
+    if (role === "judge") {
+      const aIsFirst = user.project_1.title === SAMPLE_A.title;
+      return jsonResponse({
+        criteria: user.criteria.map((c: { id: string }) => ({
+          criterion_id: c.id,
+          reason: `${SAMPLE_A.title} timed 60 queues while ${SAMPLE_B.title} ran a survey.`,
+          next_step_1: "Interview stall owners.",
+          next_step_2: "Interview non-borrowers.",
+          upper_hand: aIsFirst ? "1" : "2",
+        })),
+      });
+    }
+    const real = user.your_project.text.split(". ")[0];
+    return jsonResponse({
+      opening: "Grounded in project text.",
+      points: user.criteria.map((c: { id: string }) => ({
+        criterion_id: c.id,
+        claim: "Backed by concrete evidence.",
+        quotes: [real],
+      })),
+    });
+  }) as typeof fetch;
+
+  let c = await createCase(input);
+  c = await savePicks(c.id, { picks: allPicks(c, "a") });
+  for (const step of ["advocates", "rebuttals", "verdicts"]) c = await runStep(c.id, step);
+
+  assert.deepEqual(seenModels.get("criteria"), ["fast-advocate-model"]);
+  assert.deepEqual(seenModels.get("advocate"), ["fast-advocate-model", "fast-advocate-model"]);
+  assert.deepEqual(seenModels.get("rebuttal"), ["fast-advocate-model", "fast-advocate-model"]);
+  assert.deepEqual(seenModels.get("judge"), ["strong-judge-model", "strong-judge-model"]);
 });

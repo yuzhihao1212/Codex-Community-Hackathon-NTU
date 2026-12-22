@@ -11,6 +11,7 @@ export interface RepairRunOptions<TSchema extends z.ZodObject<z.ZodRawShape>, TD
   /** JSON-encoded payload. On retry, a sibling `repair_feedback` array is attached cleanly. */
   input: string;
   outputType: TSchema;
+  model?: string;
   temperature?: number;
   outputGuardrails?: OutputGuardrail<TSchema>[];
   /**
@@ -60,6 +61,7 @@ export async function runAgentWithRepair<TSchema extends z.ZodObject<z.ZodRawSha
         instructions: opts.instructions,
         input,
         outputType: opts.outputType,
+        model: opts.model,
         temperature: opts.temperature,
         outputGuardrails: opts.outputGuardrails,
       });

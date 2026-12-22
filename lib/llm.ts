@@ -112,6 +112,8 @@ export interface RunAgentOptions<TSchema extends z.ZodObject<z.ZodRawShape>> {
   instructions: string;
   input: string;
   outputType: TSchema;
+  /** Optional model override (e.g. LLM_JUDGE_MODEL for heavier judge reasoning). Defaults to LLM_MODEL. */
+  model?: string;
   temperature?: number;
   outputGuardrails?: OutputGuardrail<TSchema>[];
   maxTurns?: number;
@@ -131,15 +133,16 @@ export async function runStructuredAgent<TSchema extends z.ZodObject<z.ZodRawSha
 ): Promise<RunAgentResult<z.infer<TSchema>>> {
   if (fakeMode()) throw new AiUnavailable("runStructuredAgent was called in fake mode");
   const { apiKey, baseUrl, model, responseFormat } = llmSettings();
-  if (!apiKey || !model) throw new AiUnavailable("LLM_API_KEY and LLM_MODEL must be set when FAKE_AI=false");
+  const activeModel = options.model?.trim() || model;
+  if (!apiKey || !activeModel) throw new AiUnavailable("LLM_API_KEY and LLM_MODEL must be set when FAKE_AI=false");
 
   const client = new OpenAI({
     apiKey,
     baseURL: baseUrl,
     maxRetries: 0,
-    fetch: createGuardedFetch(model, responseFormat),
+    fetch: createGuardedFetch(activeModel, responseFormat),
   });
-  const chatModel = new OpenAIChatCompletionsModel(client, model);
+  const chatModel = new OpenAIChatCompletionsModel(client, activeModel);
   const agent = new Agent({
     name: options.name,
     instructions: options.instructions,

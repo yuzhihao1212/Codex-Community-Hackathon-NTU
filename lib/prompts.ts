@@ -105,12 +105,13 @@ export function verdictPrompt(
       `${REPAIR_NOTE}\n` +
       "Rules:\n" +
       "1. Think evidence-first: write reason BEFORE deciding upper_hand. reason is at most 40 words, naming one concrete fact from each project.\n" +
-      `2. Always refer to the projects by their actual titles ("${first.project.title}" and "${second.project.title}"), NEVER as "Project 1" or "Project 2".\n` +
-      '3. upper_hand is "1" (for project_1), "2" (for project_2), or "even". Say "even" when the difference is small or the text does not show enough to tell.\n' +
-      "4. next_step_1 and next_step_2: one concrete thing each project's author could do next on this criterion, at most 35 words, starting with a verb. " +
+      "2. Judge strictly on concrete evidence, verified measurements, and explained trade-offs—NEVER favor a project merely because its write-up is longer, more polished, or uses buzzwords.\n" +
+      `3. Always refer to the projects by their actual titles ("${first.project.title}" and "${second.project.title}"), NEVER as "Project 1" or "Project 2".\n` +
+      '4. upper_hand is "1" (for project_1), "2" (for project_2), or "even". Say "even" when the difference is small, both sides have balanced trade-offs, or the text does not show enough to tell.\n' +
+      "5. next_step_1 and next_step_2: one concrete thing each project's author could do next on this criterion, at most 35 words, starting with a verb. " +
       "Where helpful, point to what the other project did.\n" +
-      `5. ${NO_GRADES}\n` +
-      `6. ${PLAIN}\n` +
+      `6. ${NO_GRADES}\n` +
+      `7. ${PLAIN}\n` +
       'Respond with a JSON object only: {"criteria": [{"criterion_id": str, "reason": str, "next_step_1": str, "next_step_2": str, "upper_hand": "1" | "2" | "even"}]}. ' +
       "Include every criterion id provided, once.",
     user: JSON.stringify({ brief, criteria, project_1: side(first), project_2: side(second) }),

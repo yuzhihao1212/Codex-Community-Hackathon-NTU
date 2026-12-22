@@ -8,7 +8,7 @@
 import { z } from "zod";
 import type { OutputGuardrail } from "@openai/agents";
 import { leaksInternalLabel, reconcile, statesAGrade, unsafeText } from "../checks.ts";
-import { LIMITS, crossExamineEnabled } from "../config.ts";
+import { LIMITS, crossExamineEnabled, llmSettings } from "../config.ts";
 import { fakeVerdicts } from "../fake.ts";
 import { crossExamQuestionPrompt, verdictPrompt } from "../prompts.ts";
 import type { Case, Criterion, Pick, Side, Verdict } from "../types.ts";
@@ -137,6 +137,7 @@ async function compareOrder(
     instructions: prompt.system,
     input: prompt.user,
     outputType: VerdictOutputSchema,
+    model: llmSettings().judgeModel,
     temperature: 0.1,
     outputGuardrails: [guardrail],
     parse(raw) {
@@ -180,6 +181,7 @@ async function generateCrossExamQuestions(
     instructions: prompt.system,
     input: prompt.user,
     outputType: CrossExamQuestionsSchema,
+    model: llmSettings().judgeModel,
     temperature: 0.2,
     maxAttempts: 1,
     parse(raw) {
