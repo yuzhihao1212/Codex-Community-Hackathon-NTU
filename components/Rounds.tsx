@@ -6,8 +6,8 @@
 // leave the line and collect under the advocate who said them, so nothing read is lost.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Thinking } from "@/components/Thinking";
-import type { Case, Pick, Side, Step } from "@/lib/types.ts";
+import { AgentProgress } from "@/components/AgentProgress";
+import type { AgentProgressEvent, Case, Pick, Side, Step } from "@/lib/types.ts";
 
 export const ROUNDS: { step: Step; doing: string }[] = [
   { step: "advocates", doing: "Two advocates read the projects" },
@@ -42,10 +42,12 @@ function marked(text: string, keys: string[] = []): ReactNode[] {
   return parts;
 }
 
-export function Rounds({ c, stuck, onEnd }: {
+export function Rounds({ c, stuck, events = [], onEnd }: {
   c: Case;
   /** A round failed, so nothing more is coming until the student tries again. */
   stuck: boolean;
+  /** Live agent progress events streamed from the running step. */
+  events?: AgentProgressEvent[];
   /** The last line has been said, or the student skipped ahead. */
   onEnd: () => void;
 }) {
@@ -166,10 +168,8 @@ export function Rounds({ c, stuck, onEnd }: {
 
   return (
     <>
-      {/* One line: the round the AI is on. It goes when the last round is back, or when a round failed. */}
-      <p className="rounds" role="status">
-        {working && <><Thinking size={26} />{working.doing}</>}
-      </p>
+      {/* Live agent status and progress bar. Goes away as soon as the last round is back, or when a round failed. */}
+      {working && <AgentProgress events={events} fallbackLabel={working.doing} />}
       <div className={speaker ? "spar talking" : "spar"} ref={stage}>
         {(["a", "b"] as Side[]).map((side) => (
           <div className={`spar-who ${side}${speaker === side ? " on" : ""}`} key={side}>

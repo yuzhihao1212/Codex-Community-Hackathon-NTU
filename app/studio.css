@@ -100,3 +100,59 @@
   .spar-eye { border-width: 3px; }
   .spar-say .quote { font-size: 18px; }
 }
+
+/* Live multi-agent progress bar and real-time activity feed (SSE). */
+.agent-progress {
+  background: var(--wash);
+  border-radius: 14px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+}
+.agent-progress.compact { margin: 12px 0 0; padding: 10px 14px; }
+.agent-progress-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.agent-progress-now {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+.agent-progress-detail { font-size: 14px; font-weight: 600; color: var(--ink); }
+.agent-progress-pct { font-size: 13px; font-weight: 700; color: var(--soft); font-variant-numeric: tabular-nums; flex: none; }
+.progress-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--paper);
+  overflow: hidden;
+  margin-top: 10px;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.agent-feed {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.agent-feed li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.agent-feed svg { flex: none; color: var(--soft); }
+@media (prefers-reduced-motion: reduce) {
+  .progress-fill { transition: none; }
+}

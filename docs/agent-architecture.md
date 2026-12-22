@@ -12,7 +12,8 @@
   1. **Human-First Gate (`First`):** No agent runs until the student commits to their own per-criterion picks (`lib/cases.ts`).
   2. **Adversarial Advocates (`@openai/agents`):** Two isolated advocates build the strongest case for Project A and Project B using **verbatim-verified quotes only**, then cross-rebut and concede one thing to borrow.
   3. **Dual-Order Judge + Adaptive Cross-Examination (`Beside, Never Over`):** The Judge compares both projects twice in swapped order (`A→B` and `B→A`, optionally routed to a stronger `LLM_JUDGE_MODEL`). Agreed criteria settle immediately; **only flipped/disputed criteria** trigger 1 targeted follow-up round with both advocates before final reconciliation.
-  4. **Code-Enforced Guardrails:** Every stage runs `@openai/agents` `OutputGuardrail` checks + **Repair Retry** (feeding exact failure reasons back to the model) + **per-criterion partial fallback**.
+  4. **Human-in-the-Loop Cross-Examination:** After the hearing, students can question both advocates directly on any criterion (`POST /api/cases/:id/ask`). Both advocates reply in parallel with verbatim-verified quotes, followed by a neutral Judge synthesis note—and the UI surfaces the Evidence Trail (judge follow-up questions & code-removed unverified quotes).
+  5. **Code-Enforced Guardrails:** Every stage runs `@openai/agents` `OutputGuardrail` checks + **Repair Retry** (feeding exact failure reasons back to the model) + **per-criterion partial fallback**.
 
 ---
 
@@ -50,7 +51,7 @@ flowchart TD
 | Facade (4 stable entrypoints) | `lib/pipeline.ts` | Exposes `extractCriteria`, `runAdvocates`, `runRebuttals`, `runVerdicts`; routes fake vs live mode |
 | `@openai/agents` Runtime Gateway | `lib/llm.ts` | Single model gateway (`OpenAIChatCompletionsModel`, `Agent`, `Runner`), role-based model override (`LLM_JUDGE_MODEL`), `fakeMode` lock, daily call cap, timeout, status-only errors |
 | Repair Retry Harness | `lib/agents/runner.ts` | Catches `OutputGuardrailTripwireTriggered`, injects `repair_feedback` on retry, logs privacy-safe diagnostics |
-| Role Agents | `lib/agents/criteria.ts`, `advocate.ts`, `rebuttal.ts`, `judge.ts` | Zod strict `outputType` schemas, role-specific temperatures, OutputGuardrails, Adaptive Cross-Examination, partial fallback |
+| Role Agents | `lib/agents/criteria.ts`, `advocate.ts`, `rebuttal.ts`, `judge.ts`, `followup.ts` | Zod strict `outputType` schemas, role-specific temperatures, OutputGuardrails, Adaptive Cross-Examination, Student Interactive Cross-Examination, partial fallback |
 | Deterministic Guardrails | `lib/checks.ts` | Verbatim quote check (EN + CJK), grade/winner filter (allowing real project metrics), internal `"Project 1/2"` leak check, swap reconciliation |
 | Evaluation Harness | `scripts/eval-agents.ts` | 4-scenario automated benchmark: sample balance, metrics & prompt injection, length bias, and tie calibration |
 
