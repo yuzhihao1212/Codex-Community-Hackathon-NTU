@@ -160,7 +160,7 @@ const CLIPS = {
   },
 };
 
-const only = process.argv.slice(2), spans = {};
+const only = process.argv.slice(2), spans = {}, rates = {};
 for (const k of Object.keys(CLIPS)) {
   await CLIPS[k]();
   const stop = await end();
@@ -171,6 +171,7 @@ for (const k of Object.keys(CLIPS)) {
   list += `file '${f.at(-1)[0]}'\n`;
   fs.writeFileSync(`${dir}/list.txt`, list);
   spans[k] = stop - f[0][1];
+  rates[k] = f.length / spans[k];
   console.log(k, f.length, "frames,", spans[k].toFixed(1) + " s,", (f.length / spans[k]).toFixed(1) + " fps");
 }
 console.log("page errors:", p.errs.length ? p.errs : "none");
@@ -181,9 +182,10 @@ try { fs.rmSync(`prof${PORT}`, { recursive: true, force: true, maxRetries: 5, re
 // A run with a page error (a build error mid-take, say) or a clip that ran long is thrown away,
 // so it can never replace good clips. Normal lengths are 14 to 21 s; a busy machine stretches them.
 // Name clips to keep only those from a take: node rec.mjs call differ
-const slow = Object.entries(spans).filter(([k, s]) => (!only.length || only.includes(k)) && s > 23).map(([k, s]) => `${k} ${s.toFixed(0)} s`);
+// Under 20 frames a second the drawn pointer stutters.
+const slow = Object.entries(spans).filter(([k, s]) => (!only.length || only.includes(k)) && (s > 23 || rates[k] < 20)).map(([k, s]) => `${k} ${s.toFixed(0)} s at ${rates[k].toFixed(0)} fps`);
 if (p.errs.length || slow.length) {
-  console.error("Not kept:", p.errs.length ? `${p.errs.length} page error(s)` : "", slow.length ? `too long: ${slow.join(", ")}` : "", "\nclips/ is unchanged. Fix the app or wait for the machine to calm down, then run again.");
+  console.error("Not kept:", p.errs.length ? `${p.errs.length} page error(s)` : "", slow.length ? `too long or too choppy: ${slow.join(", ")}` : "", "\nclips/ is unchanged. Fix the app or wait for the machine to calm down, then run again.");
   process.exit(1);
 }
 for (const k of Object.keys(CLIPS)) {
