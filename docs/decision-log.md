@@ -2,6 +2,26 @@
 
 Newest first. One entry per change that alters behaviour, the interface, data or the process.
 
+## 2026-12-22 · A Second Look: Keep or Change Your Pick After the Hearing
+- **From → to:** picks were final and step 4 was a to-do list. Now, on each row where the AI saw it differently, step 3 ends with a card: the quote against your pick, and "Keep" or "Change to". Step 4 opens with "You changed 1 of 2 picks after hearing both sides" and the quote behind each change. The first picks are stored untouched beside the final ones (`finalPicks`).
+- **Why:** the fresh judge's hardest question was what shows students judge better afterwards; nothing recorded a changed mind. ZhiHao chose a card per row over moving the chip on the board (chat, 22 Dec).
+- **Problem it solves:** "you learn to judge by judging" had nothing on screen to show for it, and the demo ended on admin buttons.
+- **Why this way:** moving the chip lost: nothing tells you it can move, and you could leave without deciding. Offering all three answers lost: the question is keep, or go where the argument pointed.
+- **Trade-offs:** two more presses and one more thing to scroll to; the stage script drops a line to fit. It's asked once and can't be undone. The board still shows the first picks.
+- **Risks to watch:** a count of changed picks must never read as a score: keeping a pick is shown as plainly as changing one. Rows where you and the AI agreed aren't asked, so agreement goes unexamined.
+- **Verified:** in the browser on fake data: next steps wouldn't open until both rows were answered, and step 4 showed "You changed 1 of 2". Two new tests: it waits for the hearing, never rewrites the first picks, is asked once, and takes only keep or the AI's call. 31 tests pass. Not checked: 375 px wide, the professor's page (unchanged), a live case.
+- **Status:** built on `ui-3d-studio`, not committed.
+
+## 2026-12-22 · The Pitch Runs from One HTML Deck, with the App Recorded
+- **From → to:** the two-minute pitch was a live click-through of the app (`docs/demo-script.md`) → one file, `docs/slides/point-of-you-pitch.html`: nine presses, with the app shown as four recordings made in stage mode. The live app stays open behind it for questions.
+- **Why:** ZhiHao asked in chat for an HTML deck, slightly Christmas, with 3D, particles and morphs, and for the app to be recorded "so it doesn't depend on live app calls".
+- **Problem it solves:** the live run is about a dozen presses across two pages, on a venue network that dropped two installs that morning. One mis-click or slow load costs a large part of a two-minute slot.
+- **Why this way:** three looks were mocked up. Night studio won (ZhiHao's pick): a dark stage, the logo's two discs and ring as 3D objects, and snow that gathers into the logo. Light studio (the closest to the app, and the one recommended) and Pixel winter lost. Title and closing slides around a live demo, and the live app inside the deck, were both dropped because they still need the server.
+- **Trade-offs:** needs no server or network on stage and plays the same every time. Costs a 15.7 MB file, a look that differs from the app's light studio, and recordings that go stale when those screens change (record again with `node record/rec.mjs`, about 2 minutes, then `node build.mjs`). The room watches a recording, not the product running.
+- **Risks to watch:** the recordings use the hand-written sample answers; the deck says so under every one. A judge may ask to see it live. The recordings run 62 s of the 120 s slot, and the next-steps one (11 s) is longer than its line.
+- **Verified:** built; walked in headless Chrome in real time: all nine presses, the four recordings play, Q, Esc, R and N work, nothing sits off the stage. Each claim on the question slides was checked against the tests in `lib/`. No paid call: the recorder refuses to run unless the app is in fake mode. Not checked: on a projector, in Safari or Firefox, or timed against the spoken script.
+- **Status:** built, not committed.
+
 ## 2026-12-22 · The Demo Tells One Story: Testing
 - **From → to:** the hearing staged "Problem and users", where the student and the AI agree, while the pitch opens on testing. Now the hearing stages the point the student's own advocate leads with, and the sample leads with testing. In the professor's page after sending, the professor's chips are outlined and the student's are lilac, as on the student's board. Only quotes leave key-word chips; replies leave none. The AI's reason in the detail is larger. Five pitch lines now match the product.
 - **Why:** a fresh judge (Opus subagent that saw only the pitch, README and 13 screens, 22 Dec) found the story switched rows, two lilac "You" chips meant different people, a reply's chip put ShelfShare's numbers under QueueLess, and pitch lines contradicted the README. ZhiHao asked to fix all of it (chat).
@@ -60,7 +80,7 @@ Newest first. One entry per change that alters behaviour, the interface, data or
 - **Trade-offs:** script and screen now agree, and all four mechanisms are shown (judge first, checked quotes, order swap, blind professor). In return the pitch no longer says "built for people like you" to a room of judges, and the operator has 11 presses in two minutes, where the draft would have needed about 7 (all four picks are required before the AI runs). Way back: cut the professor beat, which removes 3 presses and about 20 s.
 - **Risks to watch:** if the event's criteria favour tools for judges or organisers, revisit this; the criteria weren't available when it was decided. "You learn to judge by judging" is said on stage as a premise, with no evidence behind it yet.
 - **Verified:** every number and quote in the script was read against `lib/sample.ts` and `lib/sample-hearing.ts`, and every button name against the page code, including the working-tree change that makes the professor optional. The end-of-demo board table was worked out from the sample picks by hand. Not done: any run in the browser, any timing against a clock, any rehearsal, the projector.
-- **Status:** written, not committed. Not yet agreed with the teammate, not rehearsed.
+- **Status:** merged in PR #2 (`e98b0a9`). Not yet agreed with the teammate, not rehearsed.
 
 ## 2026-12-22 · The Professor Is an Extra, Not a Step
 - **From → to:** five steps with a numbered Professor step, reached by the only button on step 3, under the tagline "A professor has the last word" → four steps (Files, Your call, Both sides, Next steps). "Ask a professor" is a quiet button at the bottom left from step 3 on. It raises the phone beside the window without leaving the step, and "See next steps" is the main button. The tagline is now "A professor can weigh in." The thesis in `AGENTS.md` says the comparison is complete without a professor.

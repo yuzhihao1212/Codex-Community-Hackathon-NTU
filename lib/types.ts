@@ -86,6 +86,8 @@ export interface Case {
   criteriaSource: Source;
   /** Null until the student has judged. No agent runs before that. */
   studentPicks: Record<string, Pick> | null;
+  /** The student's picks after the hearing: kept or changed on each row where the AI saw it differently. The first picks stay as they were. */
+  finalPicks?: Record<string, Pick>;
   hearing: Hearing;
   reviews: Review[];
 }

@@ -2,7 +2,7 @@
 
 // The student's page, steps 2 to 4: judge, hear both sides, see what to do next.
 // Asking a professor is an extra, open from step 3 on. It isn't a step and nothing waits on it.
-import { Smartphone, UserPlus, X } from "lucide-react";
+import { ArrowRight, Smartphone, UserPlus, X } from "lucide-react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -56,6 +56,9 @@ export function CaseView({ id }: { id: string }) {
     window.scrollTo({ top: 0 });
   };
   const [chosen, setChosen] = useState<string | null>(null);
+  /** The second look: keep or change, on each row where the AI saw it differently. */
+  const [second, setSecond] = useState<Record<string, Pick>>({});
+  const [undecided, setUndecided] = useState<string[]>([]);
   /** The professor's phone and link are out. The student opens them; they never open by themselves. */
   const [asking, setAsking] = useState(false);
   /** The hearing is being played out on stage. The board waits for its last line. */
@@ -192,6 +195,29 @@ export function CaseView({ id }: { id: string }) {
   );
   const sides: Side[] = c.mine ? [c.mine] : ["a", "b"];
   const other = (side: Side): Side => (side === "a" ? "b" : "a");
+  const nameOf = (pick: Pick) => (pick === "even" ? "Too close" : c.projects[pick].title);
+  const first = c.studentPicks;
+  /** The quote that argues against the student's first pick on a row. */
+  const against = (criterionId: string) => {
+    const mineWas = first[criterionId], aiSaid = ai[0]?.picks[criterionId];
+    const side: Side | null = mineWas !== "even" ? other(mineWas) : aiSaid && aiSaid !== "even" ? aiSaid : null;
+    return side ? advocates?.[side].points.find((p) => p.criterionId === criterionId)?.quotes[0] : undefined;
+  };
+  const changed = c.finalPicks ? apart.filter((x) => c.finalPicks![x.id] !== first[x.id]) : [];
+
+  /** Next steps wait for the second look, the way the hearing waited for the first. */
+  async function onward() {
+    if (!c || c.finalPicks || apart.length === 0) return setAt(4);
+    const left = apart.filter((x) => !second[x.id]).map((x) => x.id);
+    setUndecided(left);
+    if (left.length) return document.getElementById("second")?.scrollIntoView({ block: "center", behavior: "smooth" });
+    try {
+      setCase(await api<Case>(`/cases/${id}/second-look`, { picks: second }));
+      setAt(4);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong. Try again.");
+    }
+  }
 
   return (
     <Shell step={done ? at : 3} reach={done ? 4 : 0} onStep={setAt} side={phone}
@@ -223,11 +249,55 @@ export function CaseView({ id }: { id: string }) {
               </div>
             </details>
           )}
+          {apart.length > 0 && (
+            <section className="section second" id="second" aria-label="Keep or change your picks">
+              <h2>After hearing both sides</h2>
+              <div className="grid2">
+                {apart.map((x) => {
+                  const quote = against(x.id);
+                  const now = c.finalPicks?.[x.id] ?? second[x.id];
+                  return (
+                    <div key={x.id} role="group" aria-label={x.name} className={undecided.includes(x.id) ? "card missing" : "card"}>
+                      <div className="who">{x.name}</div>
+                      {quote && <p className="quote"><mark>{quote}</mark></p>}
+                      <div className="choices two">
+                        {[first[x.id], ai[0].picks[x.id]].map((pick, i) => (
+                          <button key={pick} type="button" className="choice" aria-pressed={now === pick} disabled={Boolean(c.finalPicks)}
+                            onClick={() => {
+                              setSecond((was) => ({ ...was, [x.id]: pick }));
+                              setUndecided((was) => was.filter((u) => u !== x.id));
+                            }}>{i === 0 ? "Keep" : "Change to"} {nameOf(pick)}</button>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
         </>
       )}
 
       {at === 4 && verdicts && (
         <>
+          {c.finalPicks && apart.length > 0 && (
+            <section className="section" style={{ marginTop: 8 }}>
+              <h2>{changed.length === 0 ? `You kept your pick on ${apart.length === 1 ? "the row" : `all ${apart.length} rows`} where the AI differed`
+                : `You changed ${changed.length} of ${apart.length} picks after hearing both sides`}</h2>
+              <div className="grid2">
+                {apart.map((x) => {
+                  const moved = c.finalPicks![x.id] !== first[x.id];
+                  return (
+                    <div className="card" key={x.id}>
+                      <div className="who">{x.name}</div>
+                      <p className="second-move">{moved ? <>{nameOf(first[x.id])} <ArrowRight size={18} aria-label="changed to" /> {nameOf(c.finalPicks![x.id])}</> : <>Kept {nameOf(first[x.id])}</>}</p>
+                      {moved && against(x.id) && <p className="quote"><mark>{against(x.id)}</mark></p>}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
           {sides.map((side) => (
             <section className="section" key={side} style={{ marginTop: 8 }}>
               <h2>For {c.projects[side].title}</h2>
@@ -281,7 +351,7 @@ export function CaseView({ id }: { id: string }) {
             {asking ? <X size={18} aria-hidden /> : <UserPlus size={18} aria-hidden />}
             {asking ? "Close the professor\u2019s page" : "Ask a professor"}
           </button>
-          {at === 3 && <button type="button" className="btn" onClick={() => setAt(4)}>See next steps</button>}
+          {at === 3 && <button type="button" className="btn" onClick={onward}>See next steps</button>}
           {at === 4 && <Link href="/" className="btn line">Start a new comparison</Link>}
         </div>
       )}

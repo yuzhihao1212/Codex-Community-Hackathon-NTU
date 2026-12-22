@@ -14,6 +14,28 @@
 - Start a fresh sample case for every run. Picks are final, so a used case can't be replayed.
 - Try the 3D board on the real projector once. If it stutters, ask for the flat board before the pitch, not during it.
 
+## Presenting from the Deck
+
+`docs/slides/point-of-you-pitch.html` runs the same pitch from one file, with the app recorded, so nothing on stage needs the server. Open it in Chrome, press **F** for full screen, and press **→** (or Space, or click) once per row below. The operator cues in the script are for the live app; with the deck, follow this table and keep the spoken lines as they are. Keep `npm run stage` running behind it in case a judge asks to see the app live.
+
+| Press | Screen | Say |
+|---|---|---|
+| (open) | Snow gathers into the logo | Walk on. Nothing yet |
+| 1 | Two discs: 22 tests, 18 students, 2 loans | "Two student teams answered the same brief…" to "Which team would you back?" |
+| 2 | You just judged. | "You just made a judgement call…" |
+| 3 | Point of View rolls into Point of You | "This is Point of You. Y, O, U." |
+| 4 | Recording: four picks, then the first advocate (16 s) | "QueueLess is my team…" to "…the screen says so." |
+| 5 | Recording: the reply, the AI's chips, the testing row (18 s) | "Black chips are the AI…" to "Fair." |
+| 6 | Recording: the professor's phone, then three voices on the board (18 s) | "I can also ask a professor…" |
+| 7 | Recording: next steps (11 s) | "I leave with a next step for every criterion…" |
+| 8 | No grade. No winner. | "Each comparison runs twice…" |
+| 9 | Point of You | "You learn to judge by judging." |
+
+- A recording holds on its last frame. The small ring at the top right fills as it plays and turns lilac when it's done. You can press on before it ends.
+- **N** shows the line for the screen you're on. **R** replays a recording. **←** goes back.
+- **Q** opens three backup screens for questions (how it works, what's real today, why not a chat window). **Esc** returns to where you were.
+- The recordings show the app as it was when they were made. After a change to those screens, record again: `node record/rec.mjs`, then `node build.mjs`, both in `docs/slides/point-of-you-pitch/`, with the app running in stage mode on port 3210.
+
 ## The Script
 
 ### 0:00–0:20 · Ask the Room
@@ -58,9 +80,11 @@
 
 ### 1:42–2:00 · Close
 
-*Operator: press **See next steps**. Don't scroll: end on the top of this screen.*
+*Operator: scroll to **After hearing both sides**. Press **Change to ShelfShare** on testing and **Keep QueueLess** on reflection, then **See next steps**. Don't scroll: end on the top of this screen, which reads "You changed 1 of 2 picks".*
 
-> In a live run, each comparison runs twice with the projects swapped. A call that flips becomes too close to call. No grade, no winner. I leave with a next step for every criterion and one thing worth borrowing from the other team.
+> Now the app asks me: keep my pick, or change it? On testing, that time zone bug changed my mind. On reflection, I'm keeping mine.
+>
+> No grade, no winner. I changed one pick of two, I can see the quote that did it, and I leave with a next step for every criterion.
 >
 > Point of You: you learn to judge by judging.
 
