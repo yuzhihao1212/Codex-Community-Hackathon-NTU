@@ -11,7 +11,7 @@ import { leaksInternalLabel, reconcile, statesAGrade, unsafeText } from "../chec
 import { LIMITS, crossExamineEnabled, llmSettings } from "../config.ts";
 import { fakeVerdicts } from "../fake.ts";
 import { crossExamQuestionPrompt, verdictPrompt } from "../prompts.ts";
-import type { Case, Criterion, Pick, Side, Verdict } from "../types.ts";
+import type { Case, Criterion, Pick, ProgressSink, Side, Verdict } from "../types.ts";
 import { runAdvocateFollowUp } from "./advocate.ts";
 import type { FollowUpResponse } from "./advocate.ts";
 import { runAgentWithRepair } from "./runner.ts";
@@ -108,6 +108,7 @@ async function compareOrder(
   criteria: Criterion[],
   followUp?: Record<Side, FollowUpResponse[]>,
   labelSuffix = "",
+  onRetry?: () => void,
 ): Promise<CompareResult> {
   const { advocates, rebuttals } = c.hearing;
   if (!advocates || !rebuttals) return { calls: new Map(), complete: false };
@@ -140,6 +141,7 @@ async function compareOrder(
     model: llmSettings().judgeModel,
     temperature: 0.1,
     outputGuardrails: [guardrail],
+    onRetry: onRetry ? () => onRetry() : undefined,
     parse(raw) {
       const { calls, issues } = validateVerdictRows(raw, first, criteria, titles);
       if (calls.size > bestPartial.size) bestPartial = calls;
@@ -206,8 +208,46 @@ async function generateCrossExamQuestions(
  *   Pass 2 (optional, bounded to <=2 flipped criteria): Judge questions both advocates, then re-judges swapped.
  *   Assembly: per-criterion reconciliation + partial fallback only on missing criteria.
  */
-export async function runJudgeAgent(c: Case): Promise<Verdict[]> {
-  const [ab, ba] = await Promise.all([compareOrder(c, "a", c.criteria), compareOrder(c, "b", c.criteria)]);
+export async function runJudgeAgent(c: Case, onProgress?: ProgressSink): Promise<Verdict[]> {
+  onProgress?.({
+    step: "verdicts",
+    agent: "Judge · dual-order",
+    detail: `Comparing ${c.projects.a.title} and ${c.projects.b.title} twice in swapped order`,
+    progress: 66,
+    kind: "start",
+  });
+
+  let completedPasses = 0;
+  const passDone = (first: Side) => {
+    completedPasses++;
+    onProgress?.({
+      step: "verdicts",
+      agent: `Judge · ${c.projects[first].title} first`,
+      detail: `Weighed ${c.criteria.length} criteria (${completedPasses}/2 swapped passes)`,
+      progress: completedPasses === 1 ? 75 : 83,
+      kind: "done",
+    });
+  };
+  const passRetry = (first: Side) => {
+    onProgress?.({
+      step: "verdicts",
+      agent: "Guardrail",
+      detail: `Judge (${c.projects[first].title} first) retrying format and no-grade check`,
+      progress: 72,
+      kind: "guardrail",
+    });
+  };
+
+  const [ab, ba] = await Promise.all([
+    compareOrder(c, "a", c.criteria, undefined, "", () => passRetry("a")).then((r) => {
+      passDone("a");
+      return r;
+    }),
+    compareOrder(c, "b", c.criteria, undefined, "", () => passRetry("b")).then((r) => {
+      passDone("b");
+      return r;
+    }),
+  ]);
   const fallbacks = new Map(fakeVerdicts(c, "fallback").map((v) => [v.criterionId, v]));
 
   // Identify flipped criteria eligible for targeted cross-examination.
@@ -227,6 +267,15 @@ export async function runJudgeAgent(c: Case): Promise<Verdict[]> {
   const askedQuestions = new Map<string, string>();
 
   if (crossExamineEnabled() && disputed.length > 0) {
+    const names = disputed.map((d) => d.criterion.name).join(", ");
+    onProgress?.({
+      step: "verdicts",
+      agent: "Cross-examination",
+      detail: `Swapped passes split on ${names} — Judge drafting targeted follow-up`,
+      progress: 86,
+      kind: "cross_exam",
+    });
+
     const questions = await generateCrossExamQuestions(c, disputed);
     const active = disputed.filter((d) => questions.has(d.criterion.id));
     if (active.length > 0) {
@@ -237,12 +286,27 @@ export async function runJudgeAgent(c: Case): Promise<Verdict[]> {
       }));
       for (const q of qList) askedQuestions.set(q.criterionId, q.question);
 
+      onProgress?.({
+        step: "verdicts",
+        agent: "Advocates · follow-up",
+        detail: `Both advocates searching project texts to answer the Judge's question`,
+        progress: 90,
+        kind: "cross_exam",
+      });
+
       const [followA, followB] = await Promise.all([
         runAdvocateFollowUp(c, "a", qList),
         runAdvocateFollowUp(c, "b", qList),
       ]);
 
       if (followA.length > 0 || followB.length > 0) {
+        onProgress?.({
+          step: "verdicts",
+          agent: "Judge · re-check",
+          detail: `Re-weighing disputed criteria in swapped order with new verified quotes`,
+          progress: 95,
+          kind: "cross_exam",
+        });
         const subset = active.map((d) => d.criterion);
         const [reA, reB] = await Promise.all([
           compareOrder(c, "a", subset, { a: followA, b: followB }, "_Rejudge"),
@@ -252,9 +316,17 @@ export async function runJudgeAgent(c: Case): Promise<Verdict[]> {
         for (const [k, v] of reB.calls) rejudgedB.set(k, v);
       }
     }
+  } else {
+    onProgress?.({
+      step: "verdicts",
+      agent: "Reconciler",
+      detail: `Order-swap check complete across ${c.criteria.length} criteria`,
+      progress: 96,
+      kind: "done",
+    });
   }
 
-  return c.criteria.map((criterion) => {
+  const verdicts: Verdict[] = c.criteria.map((criterion) => {
     const hadCrossExam = rejudgedA.has(criterion.id) && rejudgedB.has(criterion.id);
     const one = hadCrossExam ? rejudgedA.get(criterion.id)! : ab.calls.get(criterion.id);
     const two = hadCrossExam ? rejudgedB.get(criterion.id)! : ba.calls.get(criterion.id);
@@ -279,4 +351,13 @@ export async function runJudgeAgent(c: Case): Promise<Verdict[]> {
       ...(followUpQuestion ? { followUpQuestion } : {}),
     };
   });
+
+  onProgress?.({
+    step: "verdicts",
+    agent: "Judge",
+    detail: "All verdicts and next steps ready",
+    progress: 100,
+    kind: "done",
+  });
+  return verdicts;
 }

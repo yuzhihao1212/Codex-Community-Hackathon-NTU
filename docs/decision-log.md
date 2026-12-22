@@ -2,6 +2,25 @@
 
 Newest first. One entry per change that alters behaviour, the interface, data or the process.
 
+## 2026-12-22 · Live SSE Multi-Agent Progress Bar and Activity Feed
+- **From → to:** static one-line round label during waits (`Two advocates read the projects`, `Compare twice, in swapped order`) → real-time Server-Sent Events (SSE) progress streaming from the `@openai/agents` pipeline (`lib/http.ts`, `lib/agents/*.ts`) rendered by `components/AgentProgress.tsx` (using the existing `Thinking` loader, a flat lilac progress bar, and a compact live feed of active/completed agents, guardrail retries, and Judge cross-examination).
+- **Why:** requested in chat on 22 Dec so students aren't waiting blindly during 10–30 s live LLM hearings and can see explicit multi-agent orchestration (quote verification, swapped-order passes, guardrail auto-repairs, cross-examination) in real time.
+- **Problem it solves:** live rounds take several seconds each; a single static line hid what the advocates, guardrails, and swapped-order judge were actually doing.
+- **Why this way:** content negotiation (`Accept: text/event-stream` vs JSON) on `POST /api/cases/:id/steps/:step` and `POST /api/cases/:id/ask` keeps every existing JSON API consumer and test 100% compatible without adding WebSockets or new polling endpoints. The bar uses only existing Point of You variables (`--accent`, `--wash`, `--ink`, `--soft`, `--line`) and hides cleanly once the last round finishes.
+- **Trade-offs:** adds an `onProgress?: ProgressSink` callback through `lib/cases.ts` → `lib/pipeline.ts` → `lib/agents/*.ts` and ~55 lines in `app/studio.css`. Way back: call `api()` instead of `apiStream()` in `CaseView.tsx` and `AskAdvocates.tsx`.
+- **Verified:** 40/40 tests pass (including SSE `progress` + `result` frame streaming and JSON fallback), `eslint`, `tsc --noEmit`, and `next build` pass.
+- **Status:** built and verified locally on branch `feat/interactive-cross-exam`, not yet committed.
+
+## 2026-12-22 · Student Interactive Cross-Examination and Evidence Trail
+- **From → to:** static one-shot hearing where students only read advocate/judge cards → students can question both advocates directly on any criterion after verdicts finish (`POST /api/cases/:id/ask`, `lib/agents/followup.ts`, `components/AskAdvocates.tsx`), and `Detail` surfaces the Evidence Trail (judge cross-examination questions when swapped passes split, plus counts of unverified quotes stripped by code).
+- **Why:** decided in chat on 22 Dec to deepen the multi-agent experience around student agency without breaking the Point of You thesis (`First / Beside / Never over`).
+- **Problem it solves:** after the initial hearing, a student who disagreed with the AI had no way to test a specific hypothesis against both project texts, and the backend's guardrail work (quote stripping and adaptive cross-examination) was invisible on screen.
+- **Why this way:** kept follow-up responses stateless (returned directly from the API and held in client state per criterion) rather than mutating the `Case` record, avoiding Netlify Blobs last-write-wins races and preserving the `Store` interface. Reuses `runAdvocateFollowUp` with `quoteIsIn` verification and runs a neutral `JudgeFollowUpAgent` (using `LLM_JUDGE_MODEL`) that highlights evidence and gaps without grading or declaring a winner.
+- **Trade-offs:** follow-up Q&A is session-local (reloading clears prior follow-up questions) and adds 3 LLM calls per student question (~5.7 s on `gpt-5.4`). Way back: remove `caseId` from `<Detail>` in `CaseView.tsx` and drop `app/api/cases/[id]/ask/route.ts`.
+- **Risks to watch:** students asking off-topic or adversarial questions—mitigated by `unsafeText` input checks, strict JSON data separation, and `OutputGuardrail` checks on the Judge note.
+- **Verified:** 39/39 tests pass (2 new tests covering student-first/post-verdict 409 gates, input validation, fake mode quote grounding, live fabricated-quote stripping, `LLM_JUDGE_MODEL` routing, and guardrail repair retry on `JudgeFollowUpAgent`), `eslint`, `tsc --noEmit`, and `next build` pass. Live smoke test on `gpt-5.4` completed in 5.7 s with 4/4 verified verbatim quotes (`droppedQuotes: 0`) and `source: "ai"` across both advocates and the Judge synthesis note.
+- **Status:** rebased on latest `main` (PR #4) on branch `feat/interactive-cross-exam`, not yet committed.
+
 ## 2026-12-22 · A Public Showcase Repo with No Code, Drafted
 - **From → to:** one private repo → a second folder beside it, `../PointOfYou-showcase`, holding a README, a LICENSE, the nine screenshots, the cover and the pipeline diagram. No code, no `AGENTS.md`, no decision log, no deck. It isn't a git repo yet and nothing is on GitHub.
 - **Why:** ZhiHao chose "Draft showcase repo" in chat on 22 Dec, after the README entry below offered it. It's what TriVerity has.

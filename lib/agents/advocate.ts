@@ -6,7 +6,7 @@ import { quoteIsIn, statesAGrade, unsafeText } from "../checks.ts";
 import { LIMITS } from "../config.ts";
 import { fakeAdvocate } from "../fake.ts";
 import { advocatePrompt, followUpAdvocatePrompt } from "../prompts.ts";
-import type { AdvocateCase, Case, Point, Side } from "../types.ts";
+import type { AdvocateCase, Case, Point, ProgressSink, Side } from "../types.ts";
 import { runAgentWithRepair } from "./runner.ts";
 
 const AdvocateOutputSchema = z.object({
@@ -46,10 +46,19 @@ function createAdvocateGuardrail(projectText: string, criterionIds: Set<string>)
   };
 }
 
-export async function runAdvocateAgent(c: Case, side: Side): Promise<AdvocateCase> {
+export async function runAdvocateAgent(c: Case, side: Side, onProgress?: ProgressSink): Promise<AdvocateCase> {
   const project = c.projects[side];
   const ids = new Set(c.criteria.map((x) => x.id));
   const prompt = advocatePrompt(project, c.criteria, c.brief);
+  const label = `Advocate · ${project.title}`;
+
+  onProgress?.({
+    step: "advocates",
+    agent: label,
+    detail: `Reading ${project.title} and extracting verbatim quotes`,
+    progress: side === "a" ? 10 : 14,
+    kind: "start",
+  });
 
   const result = await runAgentWithRepair({
     name: `AdvocateAgent_${side.toUpperCase()}`,
@@ -58,6 +67,15 @@ export async function runAdvocateAgent(c: Case, side: Side): Promise<AdvocateCas
     outputType: AdvocateOutputSchema,
     temperature: 0.35,
     outputGuardrails: [createAdvocateGuardrail(project.text, ids)],
+    onRetry() {
+      onProgress?.({
+        step: "advocates",
+        agent: "Guardrail",
+        detail: `${project.title} advocate retrying to satisfy verbatim quote check`,
+        progress: 20,
+        kind: "guardrail",
+      });
+    },
     parse(raw) {
       const opening = raw.opening.trim();
       const openingIssue = unsafeText(opening, 240);
@@ -84,7 +102,17 @@ export async function runAdvocateAgent(c: Case, side: Side): Promise<AdvocateCas
     },
   });
 
-  return result ?? fakeAdvocate(c, side, "fallback");
+  const finalCase = result ?? fakeAdvocate(c, side, "fallback");
+  const kept = finalCase.points.reduce((n, p) => n + p.quotes.length, 0);
+  const dropNote = finalCase.droppedQuotes > 0 ? `, ${finalCase.droppedQuotes} unverified removed` : "";
+  onProgress?.({
+    step: "advocates",
+    agent: label,
+    detail: `${kept} verbatim ${kept === 1 ? "quote" : "quotes"} verified${dropNote}`,
+    progress: side === "a" ? 26 : 36,
+    kind: "done",
+  });
+  return finalCase;
 }
 
 const FollowUpOutputSchema = z.object({
@@ -101,11 +129,12 @@ export interface FollowUpResponse {
   criterionId: string;
   answer: string;
   quotes: string[];
+  droppedQuotes: number;
 }
 
 /**
- * Used during Judge Adaptive Cross-Examination: each advocate answers targeted follow-up questions
- * on disputed criteria, with every quote verified word for word against its project text.
+ * Used during Judge Adaptive Cross-Examination and Student Follow-Up: each advocate answers
+ * targeted questions on specific criteria, with every quote verified word for word against its project.
  */
 export async function runAdvocateFollowUp(
   c: Case,
@@ -122,7 +151,7 @@ export async function runAdvocateFollowUp(
     input: prompt.user,
     outputType: FollowUpOutputSchema,
     temperature: 0.25,
-    maxAttempts: 1,
+    maxAttempts: 2,
     parse(raw) {
       const out: FollowUpResponse[] = [];
       for (const item of raw.answers) {
@@ -130,12 +159,9 @@ export async function runAdvocateFollowUp(
         const answer = item.answer.trim();
         if (!ids.has(criterionId) || out.some((x) => x.criterionId === criterionId)) continue;
         if (unsafeText(answer, LIMITS.claimChars) || statesAGrade(answer)) continue;
-        const quotes = item.quotes
-          .map((q) => q.trim())
-          .filter(Boolean)
-          .slice(0, 2)
-          .filter((q) => quoteIsIn(q, project.text));
-        out.push({ criterionId, answer, quotes });
+        const given = item.quotes.map((q) => q.trim()).filter(Boolean).slice(0, 2);
+        const quotes = given.filter((q) => quoteIsIn(q, project.text));
+        out.push({ criterionId, answer, quotes, droppedQuotes: given.length - quotes.length });
       }
       return out.length ? { ok: true, value: out } : { ok: false, issues: ["Provide plain-text answers for the requested criteria."] };
     },

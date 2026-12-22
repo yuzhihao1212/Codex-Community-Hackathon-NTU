@@ -6,14 +6,14 @@ import { ArrowRight, Smartphone, UserPlus, X } from "lucide-react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api } from "@/components/api";
+import { api, apiStream } from "@/components/api";
 import { Board, Detail, aiToken, initials } from "@/components/Board";
 import type { Token } from "@/components/Board";
 import { DemoFill } from "@/components/DemoFill";
 import { FESTIVE, Sprite } from "@/components/Festive";
 import { ROUNDS, Rounds } from "@/components/Rounds";
 import { Shell } from "@/components/Shell";
-import type { Case, Pick, Side } from "@/lib/types.ts";
+import type { AgentProgressEvent, Case, Pick, Side } from "@/lib/types.ts";
 
 const SOURCE = { ai: "AI", fake: "Sample answers", fallback: "Saved answers" } as const;
 
@@ -63,10 +63,11 @@ export function CaseView({ id }: { id: string }) {
   const [asking, setAsking] = useState(false);
   /** The hearing is being played out on stage. The board waits for its last line. */
   const [playing, setPlaying] = useState(false);
+  const [progressEvents, setProgressEvents] = useState<AgentProgressEvent[]>([]);
   const endPlay = useCallback(() => setPlaying(false), []);
   const running = useRef(false);
 
-  /** Runs whichever rounds are left, one request each, showing each as it lands. */
+  /** Runs whichever rounds are left, streaming live agent progress events as each round works. */
   const hear = useCallback(async (from: Case) => {
     if (running.current) return;
     running.current = true;
@@ -76,7 +77,9 @@ export function CaseView({ id }: { id: string }) {
       let current = from;
       for (const { step } of ROUNDS) {
         if (current.hearing[step]) continue;
-        current = await api<Case>(`/cases/${id}/steps/${step}`, undefined, "POST");
+        current = await apiStream<Case>(`/cases/${id}/steps/${step}`, undefined, (ev) => {
+          setProgressEvents((prev) => [...prev.slice(-14), ev]);
+        });
         setCase(current);
       }
     } catch (e) {
@@ -223,7 +226,7 @@ export function CaseView({ id }: { id: string }) {
     <Shell step={done ? at : 3} reach={done ? 4 : 0} onStep={setAt} side={phone}
       end={verdicts && verdicts[0]?.source !== "ai" && <span className="pill">{SOURCE[verdicts[0].source]}</span>}>
       <h1>{headline}</h1>
-      {!done && <Rounds c={c} stuck={Boolean(error)} onEnd={endPlay} />}
+      {!done && <Rounds c={c} stuck={Boolean(error)} events={progressEvents} onEnd={endPlay} />}
       {error && (
         <div className="error" role="alert" style={{ marginBottom: 24 }}>
           <p>{error}</p>
@@ -235,7 +238,7 @@ export function CaseView({ id }: { id: string }) {
         <>
           <Board key="board" criteria={c.criteria} projects={c.projects} tokens={tokens}
             selected={advocates ? selected.id : undefined} onSelect={advocates ? setChosen : undefined} />
-          <Detail criterion={selected} projects={c.projects} hearing={c.hearing} mine={c.mine} festive={at === 3} />
+          <Detail criterion={selected} projects={c.projects} hearing={c.hearing} mine={c.mine} festive={at === 3} caseId={done ? c.id : undefined} />
           {rebuttals && (
             <details className="read" style={{ marginTop: 24 }}>
               <summary>How each advocate answered the other</summary>
