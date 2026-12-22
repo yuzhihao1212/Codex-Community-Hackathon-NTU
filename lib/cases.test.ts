@@ -15,6 +15,7 @@ const realFetch = globalThis.fetch;
 afterEach(() => {
   globalThis.fetch = realFetch;
   process.env.FAKE_AI = "true";
+  delete process.env.JUDGE_CROSS_EXAMINE;
   delete (process.env as Record<string, string | undefined>).NODE_ENV;
 });
 
@@ -121,7 +122,11 @@ function stubModel() {
       out = { reply: "Their survey is thin next to our interviews.", learn: "Run a trial with real users.", learn_criterion_id: "C2" };
     } else if (system.startsWith("You compare")) {
       out = { criteria: user.criteria.map((c: { id: string }) => ({
-        criterion_id: c.id, upper_hand: "1", reason: "Project 1 shows more.", next_step_1: "Keep going.", next_step_2: "Add evidence.",
+        criterion_id: c.id,
+        reason: `${user.project_1.title} shows more concrete detail than ${user.project_2.title}.`,
+        next_step_1: "Keep testing with real users.",
+        next_step_2: "Add concrete evidence.",
+        upper_hand: "1",
       })) };
     } else {
       const real = user.your_project.text.split(". ")[0];
@@ -137,6 +142,7 @@ function stubModel() {
 
 test("live: invented quotes are removed, and a call that follows position becomes too close to call", async () => {
   process.env.FAKE_AI = "false";
+  process.env.JUDGE_CROSS_EXAMINE = "false";
   process.env.LLM_API_KEY = "test-key";
   process.env.LLM_MODEL = "test-model";
   const calls = stubModel();
