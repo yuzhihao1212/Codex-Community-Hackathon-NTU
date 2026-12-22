@@ -1,25 +1,30 @@
 "use client";
 
-// The professor's page. They see the brief and both projects, answer, and only then see the rest.
+// The professor's page, built for a phone. They read, answer, and only then see the student's and the AI's view.
+import { PencilLine } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/components/api";
-import { Board, Judge, aiVoice } from "@/components/Spread";
-import type { Voice } from "@/components/Spread";
+import { Board, Detail, aiToken } from "@/components/Board";
+import type { Token } from "@/components/Board";
+import { Shell } from "@/components/Shell";
 import type { Criterion, Hearing, Pick, Project, Review, Side } from "@/lib/types.ts";
 
-type View = {
-  brief: string; criteria: Criterion[]; projects: Record<Side, Project>;
-} & ({ answered: false } | { answered: true; review: Review; studentPicks: Record<string, Pick> | null; hearing: Hearing });
+type Answer = { name: string; field: string; feedbackA: string; feedbackB: string };
+type View = { brief: string; criteria: Criterion[]; projects: Record<Side, Project> } & (
+  | { answered: false; sampleAnswer?: Answer & { picks: Record<string, Pick> } }
+  | { answered: true; review: Review; studentPicks: Record<string, Pick> | null; hearing: Hearing });
 
 export function ReviewView({ reviewKey, answeredAs }: { reviewKey: string; answeredAs?: string }) {
   const router = useRouter();
   const [view, setView] = useState<View | null>(null);
   const [picks, setPicks] = useState<Record<string, Pick>>({});
   const [missing, setMissing] = useState<string[]>([]);
-  const [form, setForm] = useState({ name: "", field: "", feedbackA: "", feedbackB: "" });
+  const [form, setForm] = useState<Answer>({ name: "", field: "", feedbackA: "", feedbackB: "" });
+  const [chosen, setChosen] = useState<string | null>(null);
   const [error, setError] = useState("");
   const sending = useRef(false);
+  const sendButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     api<View>(`/review/${reviewKey}${answeredAs ? `?review=${answeredAs}` : ""}`)
@@ -49,26 +54,27 @@ export function ReviewView({ reviewKey, answeredAs }: { reviewKey: string; answe
     }
   }
 
-  const header = <header className="top"><span className="wordmark">counterpart</span></header>;
-  if (!view) return <main className="wrap">{header}{error && <p className="error" role="alert">{error}</p>}</main>;
+  if (!view) return <Shell narrow>{error && <p className="error" role="alert">{error}</p>}</Shell>;
 
   if (view.answered) {
-    const voices: Voice[] = [
-      { who: "You", picks: view.review.picks },
-      ...(view.studentPicks ? [{ who: "The student", picks: view.studentPicks }] : []),
-      ...aiVoice(view.hearing),
+    const tokens: Token[] = [
+      { id: "you", label: "You", name: "Your answer", kind: "you", picks: view.review.picks },
+      ...(view.studentPicks ? [{ id: "student", label: "St", name: "The student's call", kind: "prof" as const, picks: view.studentPicks }] : []),
+      ...aiToken(view.hearing),
     ];
+    const selected = view.criteria.find((x) => x.id === chosen) ?? view.criteria[0];
     return (
-      <main className="wrap">
-        {header}
-        <h1 style={{ marginBottom: 40 }}>Sent. Here&apos;s how the student and the AI saw it.</h1>
-        <Board projects={view.projects} mine={null} criteria={view.criteria} hearing={view.hearing}
-          voices={voices} reviews={[view.review]} />
-      </main>
+      <Shell narrow>
+        <h1>Sent. Here&apos;s how the student and the AI saw it.</h1>
+        <Board criteria={view.criteria} projects={view.projects} tokens={tokens}
+          selected={view.hearing.advocates ? selected.id : undefined} onSelect={view.hearing.advocates ? setChosen : undefined} />
+        <Detail criterion={selected} projects={view.projects} hearing={view.hearing} mine={null} />
+      </Shell>
     );
   }
 
-  const text = (key: keyof typeof form, label: string, rows?: number) => (
+  const sample = view.sampleAnswer;
+  const text = (key: keyof Answer, label: string, rows?: number) => (
     <label className="field">
       <span>{label}</span>
       {rows
@@ -76,36 +82,64 @@ export function ReviewView({ reviewKey, answeredAs }: { reviewKey: string; answe
         : <input type="text" value={form[key]} maxLength={80} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />}
     </label>
   );
+  const read = (title: string, body: string) => (
+    <details className="read" key={title}>
+      <summary>{title}</summary>
+      <p>{body}</p>
+    </details>
+  );
+  const choices: [Pick, string][] = [["a", view.projects.a.title], ["even", "Too close"], ["b", view.projects.b.title]];
 
   return (
-    <main className="wrap">
-      {header}
-      <h1>A student would value your view on these two.</h1>
-      <details style={{ margin: "32px 0" }}>
-        <summary style={{ cursor: "pointer", fontWeight: 500 }}>The brief they were given</summary>
-        <p className="doc" style={{ marginTop: 12, maxWidth: "70ch" }}>{view.brief}</p>
-      </details>
-      <Judge projects={view.projects} mine={null} criteria={view.criteria} picks={picks} missing={missing}
-        onPick={(criterion, pick) => {
-          setPicks((now) => ({ ...now, [criterion]: pick }));
-          setMissing((now) => now.filter((m) => m !== criterion));
-        }}
-        under={{
-          a: text("feedbackA", `Your feedback for ${view.projects.a.title}`, 5),
-          b: text("feedbackB", `Your feedback for ${view.projects.b.title}`, 5),
-        }}
-        spineTop={<h2 style={{ marginBottom: 20 }}>Which is stronger?</h2>}
-        spineBottom={<div style={{ marginTop: 24 }}>
-          {text("name", "Your name")}
-          {text("field", "Your field")}
-          <button type="button" className="btn wide" onClick={send}>Send feedback</button>
+    <Shell narrow end={sample && (
+      <button type="button" className="btn line dash" onClick={() => {
+        const { picks: samplePicks, ...rest } = sample;
+        setPicks(samplePicks);
+        setForm(rest);
+        setMissing([]);
+        requestAnimationFrame(() => sendButton.current?.scrollIntoView({ block: "center", behavior: "smooth" }));
+      }}><PencilLine size={16} aria-hidden />Fill a sample answer</button>
+    )}>
+      <p className="soft">A student is asking</p>
+      <h1>Which of these two is stronger?</h1>
+      {read("The brief", view.brief)}
+      {read(view.projects.a.title, view.projects.a.text)}
+      {read(view.projects.b.title, view.projects.b.text)}
+
+      {view.criteria.map((criterion) => (
+        <div key={criterion.id} id={`pick-${criterion.id}`} role="group" aria-label={criterion.name}
+          className={missing.includes(criterion.id) ? "card ask missing" : "card ask"}>
+          <h3>{criterion.name}</h3>
+          <p className="small soft">{criterion.description}</p>
+          <div className="choices">
+            {choices.map(([pick, label]) => (
+              <button key={pick} type="button" className="choice" aria-pressed={picks[criterion.id] === pick}
+                onClick={() => {
+                  setPicks((now) => ({ ...now, [criterion.id]: pick }));
+                  setMissing((now) => now.filter((m) => m !== criterion.id));
+                }}>{label}</button>
+            ))}
+          </div>
+        </div>
+      ))}
+
+      <div style={{ marginTop: 24 }}>
+        {text("feedbackA", `Your feedback for ${view.projects.a.title}`, 4)}
+        {text("feedbackB", `Your feedback for ${view.projects.b.title}`, 4)}
+        {text("name", "Your name")}
+        {text("field", "Your field")}
+      </div>
+      <div className="foot" style={{ paddingTop: 8 }}>
+        <span>
           {missing.length > 0 && (
-            <p className="error" role="alert">
+            <span className="error" role="alert">
               {missing.length === 1 ? "One criterion still needs your pick." : `${missing.length} criteria still need your pick.`}
-            </p>
+            </span>
           )}
-          {error && <p className="error" role="alert">{error}</p>}
-        </div>} />
-    </main>
+          {error && <span className="error" role="alert">{error}</span>}
+        </span>
+        <button type="button" className="btn" ref={sendButton} onClick={send}>Send feedback</button>
+      </div>
+    </Shell>
   );
 }

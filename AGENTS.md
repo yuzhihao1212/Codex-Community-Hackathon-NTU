@@ -1,6 +1,20 @@
-# Counterpart: Rules for Coding Agents
+# Point of You: Rules for Coding Agents
 
 Read `README.md` first for what the product does and how the pipeline runs.
+
+## The Thesis
+
+> **You learn to judge by judging.** So your view goes first, and every other view is placed beside it, never over it.
+
+This is what the name Point of You means: the point of view that matters here is yours. The AI is there to test your view, with quotes you can check. A professor is an extra: the student asks for one only if they want a real person's view, and the comparison is complete without it. Neither replaces the student's view, and nothing waits on a professor's approval.
+
+Ask three questions of any new screen, prompt, label or feature. Each needs a yes.
+
+1. **First.** Does the student still commit to a view before any other voice speaks?
+2. **Beside.** Is every other view shown next to the student's, with its author and its evidence, so the student can compare them?
+3. **Never over.** Does the student still make the final call, with no grade, rank, total or winner settling it for them?
+
+The seven product rules below are how the thesis is kept today. When a rule doesn't cover a case, go back to the thesis. A change that breaks the thesis needs a decision-log entry that says so, not a quiet exception.
 
 ## The Product Rules
 
@@ -22,15 +36,21 @@ Check every screen, prompt and label against these before calling it done.
 
 ## Design Rules
 
-- Three colours only: white, black and one highlight colour, set once as CSS variables in `app/globals.css`. No greys, no second accent, no gradients or shadows. Show hierarchy with size, weight and 1 px black lines.
-- The highlight colour has one meaning: words quoted from a project. Never use it on buttons, headings or decoration.
-- Serif is for a student's own words (the project text and quotes from it). Everything else is sans.
-- Buttons are pills; fields and notes are square.
-- Arrows mean left project and right project, so on narrow screens, where the projects stack, show the project's name instead (`PickMark` does this).
+- One ink, one accent and soft greys, set once as CSS variables in `app/globals.css`: `--ink`, `--soft`, `--line`, `--wash`, `--stage`, `--accent`, `--accent-wash`. No second accent and no gradients. Shadows come only from real light in a 3D scene, and from the solid edge a button sinks into when pressed.
+- The accent means "you": your tokens, your project's dot, the step you're on, the answer you pressed. Its pale wash sits behind words quoted from a project. Black is the AI and the other project. An outlined token is a professor.
+- One typeface, the system stack that starts with Avenir Next. No web fonts, so the page looks right with no network.
+- One job per screen, in four steps: Files, Your call, Both sides, Next steps. The stepper in `Shell` shows where you are. Before step 1 the start page shows the logo as a menu.
+- A professor is never a step. "Ask a professor" is a button the student may press from step 3 on, and no step waits for an answer. Don't number it, and don't put it on the only way forward.
+- Agreement is shown by position: tokens on the board sit together or apart. Don't add a sentence that says who agreed with whom.
+- Rounded cards (16 px), rounded buttons (12 px), round tokens and drop circles.
+- Motion answers an action: a chip drops when a voice answers and hops when you change your pick, a stack gives when a chip lands on it, the phone swings in when you ask a professor. Two things move unasked: the logo opens into the menu once a visit, and a 3D scene drifts slightly with the pointer so it reads as an object. `prefers-reduced-motion` turns it all off and swaps each 3D scene for its flat version.
+- 3D scenes are drawn with three.js. `components/three/studio.ts` is the one studio (light, reflections, shadows) every scene is shot in, and `use3D` picks between a scene and its flat version (wide window, WebGL, motion allowed). A scene draws objects only: every word and every button stays page text pinned over the canvas, so it's sharp, works by keyboard and is read by a screen reader. Every scene has a flat version that shows the same thing. In a scene lilac is still you, black is the AI and the other project, and a white chip with a black ring is a professor. Chips that agree stack. `components/Board3D.tsx` is the board; `components/Orbs3D.tsx` is step 1's three circles as orbs, built and not yet used. Their styles, and the motion that goes with them, are in `app/studio.css`: the one stylesheet besides `globals.css`.
+- The logo is two discs and a ring (`components/Logo.tsx`, `app/icon.svg`): lilac is your project, black is the other one, the ring is the brief. The start page draws the same shapes at full size, where each is a button, so change the two together.
 - Icons come from one outline set (Lucide). Never use emoji as icons.
+- Christmas pixel art lives in `components/Festive.tsx` and is the one place other colours are allowed. It's decoration only (`aria-hidden`, no meaning), each step gets one detail of its own (don't repeat a sprite across a screen), each sprite sits on the thing it decorates, and it's never rotated or scaled by a fraction. A sprite never animates, though it travels with the card it sits on. Set `FESTIVE` to `false` to remove all of it.
 - Let the layout explain itself. Don't add helper text that repeats what a control already shows.
 - Sentence case for labels and buttons. Buttons say what happens: "Compare projects", not "Submit".
-- Works by keyboard, shows focus, and fits 375 px wide.
+- Works by keyboard, shows focus, and fits 375 px wide. The professor's page is built for a phone first.
 
 ## Code Rules
 
@@ -49,8 +69,10 @@ Check every screen, prompt and label against these before calling it done.
 
 ## Where the Screens Live
 
-- `components/Spread.tsx`: `Judge` (both projects in full, picks down the spine) and `Board` (quotes, arrows, next steps). Both the student's and the professor's pages use them.
-- `app/page.tsx`: the start form. `app/case/[id]/CaseView.tsx`: the student's page. `app/review/[key]/ReviewView.tsx`: the professor's page.
+- `components/Shell.tsx`: the window, the wordmark, the four-step stepper, and the slot beside the window for the phone.
+- `components/Board.tsx`: `Board` (one row per criterion, one column per answer, a token per voice) and `Detail` (both advocates' quotes and the AI's call for one criterion). The student's and the professor's pages both use them.
+- `app/page.tsx`: the logo menu, then step 1. The menu's two discs and ring are the same three buttons as step 1's drop circles; the `.zone` class (`intro`, `menu`, `files`) moves them. `app/case/[id]/CaseView.tsx`: steps 2 to 4, and the "Ask a professor" button. `app/review/[key]/ReviewView.tsx`: the professor's page.
+- When the student asks a professor, the professor's real page runs in a phone frame beside the window (an `iframe` of `/review/:key`), so one screen shows both people.
 - All styling is in `app/globals.css`. There are no CSS modules and no Tailwind.
 
 ## Good Next Tasks

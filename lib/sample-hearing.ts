@@ -2,7 +2,7 @@
 // exactly the sample ones, so a demo shows a full, readable comparison with no AI call.
 // Every quote below must appear word for word in lib/sample.ts: a test checks that.
 import { SAMPLE_A, SAMPLE_B } from "./sample.ts";
-import type { AdvocateCase, Case, Rebuttal, Side, Verdict } from "./types.ts";
+import type { AdvocateCase, Case, Pick, Rebuttal, Side, Verdict } from "./types.ts";
 
 /** True only for the untouched sample: same two texts, same side, and the four criteria it expects. */
 export function isSampleCase(c: Case): boolean {
@@ -112,3 +112,15 @@ export const SAMPLE_VERDICTS: Verdict[] = [
     nextStepB: "Say what you'd have learned in the two weeks the message queue cost.",
   },
 ];
+
+/**
+ * A reviewer's answer for the sample case, written by hand, so a demo doesn't spend a minute typing.
+ * The professor's page offers it as "Fill a sample answer". The field says it's a sample.
+ */
+export const SAMPLE_REVIEW = {
+  name: "Dr Tan",
+  field: "Software engineering (sample reviewer)",
+  picks: { C1: "a", C2: "a", C3: "b", C4: "b" } as Record<string, Pick>,
+  feedbackA: "You measured the problem before you built anything, and it shows. Now put it in front of one stall owner for a full lunch rush and write down what breaks.",
+  feedbackB: "Your trial found a real bug and you fixed it properly. Next, say who lends and who only borrows: 18 students is enough to see that pattern.",
+};

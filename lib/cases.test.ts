@@ -158,3 +158,18 @@ test("live: invented quotes are removed, and a call that follows position become
   await runStep(c.id, "verdicts");
   assert.equal(calls(), 7, "a finished round never runs, or spends, twice");
 });
+
+test("only the sample case offers the reviewer a sample answer, and it answers every criterion", async () => {
+  const sample = await judged();
+  const view = await reviewerView(sample.reviewKey);
+  assert.equal(view.answered, false);
+  const offered = view.answered ? undefined : view.sampleAnswer;
+  assert.ok(offered);
+  assert.deepEqual(Object.keys(offered.picks).sort(), sample.criteria.map((x) => x.id).sort());
+  const review = await addReview(sample.reviewKey, offered);
+  assert.match(review.field, /sample/);
+
+  const other = await createCase({ ...input, a: { title: "Mine", text: `${SAMPLE_A.text} One more line.` } });
+  const plain = await reviewerView(other.reviewKey);
+  assert.equal(plain.answered ? "answered" : plain.sampleAnswer, undefined);
+});
