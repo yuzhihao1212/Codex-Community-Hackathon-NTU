@@ -5,12 +5,15 @@
 // A line is on stage alone, so the page holds the board back until the last one has been said.
 import { Check, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { FESTIVE } from "@/components/Festive";
+import { ThinkingIcon } from "@/components/Thinking";
+import type { ThinkingKind } from "@/components/Thinking";
 import type { Case, Pick, Side, Step } from "@/lib/types.ts";
 
-export const ROUNDS: { step: Step; doing: string }[] = [
-  { step: "advocates", doing: "Two advocates read the projects" },
-  { step: "rebuttals", doing: "Each answers the other" },
-  { step: "verdicts", doing: "Compare twice, in swapped order" },
+export const ROUNDS: { step: Step; kind: ThinkingKind; doing: string }[] = [
+  { step: "advocates", kind: "argue", doing: "Two advocates read the projects" },
+  { step: "rebuttals", kind: "reply", doing: "Each answers the other" },
+  { step: "verdicts", kind: "weigh", doing: "Compare twice, in swapped order" },
 ];
 const SOURCE = { ai: "AI", fake: "Sample answer", fallback: "Saved answer" } as const;
 /** Who speaks on each beat. The fifth beat is the AI's call. */
@@ -104,10 +107,12 @@ export function Rounds({ c, stuck, onEnd }: {
   return (
     <>
       <ol className="rounds">
-        {ROUNDS.map(({ step, doing }, i) => (
+        {ROUNDS.map(({ step, kind, doing }, i) => (
           <li key={step} className={i < round ? "done" : i === round ? "doing" : "waiting"}>
             <span className="mark">
+              {/* Each round has its own small loader. It moves while its round is on stage and holds still before. */}
               {i < round ? <Check size={16} aria-label="Done" />
+                : FESTIVE ? <ThinkingIcon kind={kind} live={i === round && !stuck} size={24} />
                 : i === round && !c.hearing[step] && !stuck ? <Loader2 size={16} className="spin" aria-label="Working" /> : null}
             </span>
             {doing}

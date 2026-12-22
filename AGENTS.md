@@ -48,6 +48,7 @@ Check every screen, prompt and label against these before calling it done.
 - The logo is two discs and a ring (`components/Logo.tsx`, `app/icon.svg`): lilac is your project, black is the other one, the ring is the brief. The start page draws the same shapes at full size, where each is a button, so change the two together.
 - Icons come from one outline set (Lucide). Never use emoji as icons.
 - Christmas pixel art lives in `components/Festive.tsx` and is the one place other colours are allowed. It's decoration only (`aria-hidden`, no meaning), each step gets one detail of its own (don't repeat a sprite across a screen), each sprite sits on the thing it decorates, and it's never rotated or scaled by a fraction. A sprite never animates, though it travels with the card it sits on. Set `FESTIVE` to `false` to remove all of it.
+- The AI's waits use the small loaders in `components/Thinking.tsx`: ink line drawings, one per kind of work (read, argue, reply, weigh, learn). Only the one being worked on moves. They are not sprites: they show state, so they stay in ink and never take a festive colour. `FESTIVE = false` swaps them for the plain spinner.
 - Let the layout explain itself. Don't add helper text that repeats what a control already shows.
 - Sentence case for labels and buttons. Buttons say what happens: "Compare projects", not "Submit".
 - Works by keyboard, shows focus, and fits 375 px wide. The professor's page is built for a phone first.

@@ -2,6 +2,16 @@
 
 Newest first. One entry per change that alters behaviour, the interface, data or the process.
 
+## 2026-12-22 · Each Round Gets Its Own Small Christmas Loader
+- **From → to:** one spinner in the round list while a round was out, and an empty circle before it → each round's mark holds its own ink drawing: two baubles bobbing (the advocates), a snowball thrown across (the replies), a bauble swinging (the compare). It moves while its round is on stage, holds still before, and becomes the tick after. The "Reading the brief" button gets a turning snowflake. The marks grew from 28 to 34 px to fit.
+- **Why:** asked for in chat on 22 Dec: Christmas loading animations for the AI's stages, so the wait feels interactive. "Five small loaders" picked from a two-option mockup.
+- **Problem it solves:** the same spinner on every round said nothing about what the AI was doing.
+- **Why this way:** the other option, a tree that fills with decorations, needed about 220 px that the two discs already use. The mockup used a red highlight; it's built in ink, because the accent means "you" and black is the AI. They aren't pixel sprites, because a sprite never animates and carries no meaning, and these show state.
+- **Trade-offs:** about 45 lines of component and 18 of styles. The loader now moves for the whole time a round is on stage, so it no longer tells "waiting on the AI" apart from "playing the lines". A fifth drawing (a present, for writing next steps) is built and unused, since no round does only that. `FESTIVE = false` brings the spinner back.
+- **Risks to watch:** at 24 px the two baubles may read as two dots from the back of a room.
+- **Verified:** in fake mode in the built-in browser: the bauble, snowball and swing rounds seen moving in turn, the tick on a finished round, no console errors. Types, lint and tests pass. Not checked: the snowflake on the start button, reduced motion, 375 px wide, a production build.
+- **Status:** built on branch `ui-xmas-thinking-loaders`, not committed.
+
 ## 2026-12-22 · The Hearing Is Played Out by Two Discs, One Line at a Time
 - **From → to:** a three-line checklist that ticks while the rounds run, with the board already on screen → the logo's two discs face each other and speak one at a time (a quote each, a reply each, then the AI's chip landing beside yours on one criterion), and the board appears when the last line has been said. A "Skip to the board" button shows once the answers are in.
 - **Why:** asked for in chat on 22 Dec: make the build striking and practical, with each project as a character. Option A ("one voice at a time") picked from a two-option mockup.
