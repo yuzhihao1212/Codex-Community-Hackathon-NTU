@@ -105,7 +105,7 @@ html:not(.opened) #s-title .rise { opacity: 0; transform: translateY(26px); }
 .grid i { font-style: normal; font-size: 22px; font-weight: 600; color: var(--dark); background: var(--accent); width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 6px; }
 .grid b, .rows b, .cols h3 { font-size: 32px; font-weight: 600; }
 .grid span, .rows span, .cols li { font-size: 28px; line-height: 1.35; color: var(--soft); }
-.under { left: 200px; top: 906px; font-size: 34px; font-weight: 600; }
+.under { left: 200px; top: 936px; font-size: 34px; font-weight: 600; }
 .cols { left: 200px; top: 320px; width: 1520px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
 .cols > div { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 34px 38px 40px; min-height: 500px; }
 .cols h3 { margin: 0 0 22px; }

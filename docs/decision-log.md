@@ -2,6 +2,16 @@
 
 Newest first. One entry per change that alters behaviour, the interface, data or the process.
 
+## 2026-12-22 · The Deck's Backup Slides Follow the Merged Agent Pipeline
+- **From → to:** "How It Works" said a flipped call is simply dropped, and "What Is Real Today" listed a run against a real model under "Not Yet" → card 4 now says a flip gets one follow-up before it becomes too close to call, a live run on four test pairs moves to "Built and Tested", and "Not Yet" names repeat live runs and checking the AI's calls against a person's.
+- **Why:** PR #3 (merged to `main` 22 Dec) added the Judge's follow-up round and reports a live run on `gpt-5.4`. ZhiHao approved the slide update in chat after a read of that PR.
+- **Problem it solves:** a judge who asks "have you run it on a real model?" would have been shown a slide saying no, minutes after a teammate says yes.
+- **Why this way:** the slide carries no figures. The PR's "100% stable" counts rows after the follow-up (11 of 13 held on the first pass), comes from one run, and has no results file in the repo, so quoting it would invite a question we can't answer from the screen.
+- **Trade-offs:** the slides now describe `main`, and the follow-up round isn't on `ui-3d-studio` until `main` is merged in. The live-run line rests on a teammate's report, not on anything rerun here.
+- **Risks to watch:** if the follow-up round is switched off for the demo (`JUDGE_CROSS_EXAMINE=false`), card 4 is wrong again. The first recording still shows the old round loaders, replaced in `1f022e4`.
+- **Verified:** rebuilt; both slides viewed as stills at 1920×1080, card 4 fits in three lines, lint clean. No live call made. Not rehearsed.
+- **Status:** built, not committed.
+
 ## 2026-12-22 · One Loader: The Logo, Taken Apart
 - **From → to:** five Christmas line drawings (one per kind of AI work), three of them in a row of circles above the hearing that ticked off each round. Now one loader everywhere: the logo's lilac disc, black disc and ring spin as three dots, then close into the mark. The hearing shows it beside one line naming the round the AI is on; the line goes when the last round is back. Step 1's button uses the same loader.
 - **Why:** ZhiHao asked in chat on 22 Dec to simplify the loading animation "like OtherWise", then for "3 dots morphing and spinning", and picked this from two mockups.
@@ -30,7 +40,7 @@ Newest first. One entry per change that alters behaviour, the interface, data or
 - **Trade-offs:** needs no server or network on stage and plays the same every time. Costs a 17 MB file, a look that differs from the app's light studio, and recordings that go stale when those screens change (record again with `node record/rec.mjs`, about 2 minutes, then `node build.mjs`). The room watches a recording, not the product running.
 - **Risks to watch:** the recordings use the hand-written sample answers; the deck says so under every one. A judge may ask to see it live. The recordings run 71 s of the 120 s slot. They show the app as it stood around `738a242`, so record again after any change to those screens.
 - **Verified:** built; walked in headless Chrome in real time: all nine presses, the four recordings play, Q, Esc, R and N work, nothing sits off the stage. Each claim on the question slides was checked against the tests in `lib/`. No paid call: the recorder refuses to run unless the app is in fake mode. Not checked: on a projector, in Safari or Firefox, or timed against the spoken script.
-- **Status:** built, not committed.
+- **Status:** committed `55f5aa8`.
 
 ## 2026-12-22 · The Demo Tells One Story: Testing
 - **From → to:** the hearing staged "Problem and users", where the student and the AI agree, while the pitch opens on testing. Now the hearing stages the point the student's own advocate leads with, and the sample leads with testing. In the professor's page after sending, the professor's chips are outlined and the student's are lilac, as on the student's board. Only quotes leave key-word chips; replies leave none. The AI's reason in the detail is larger. Five pitch lines now match the product.

@@ -243,7 +243,7 @@ html:not(.opened) #s-title .rise { opacity: 0; transform: translateY(26px); }
 .grid i { font-style: normal; font-size: 22px; font-weight: 600; color: var(--dark); background: var(--accent); width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 6px; }
 .grid b, .rows b, .cols h3 { font-size: 32px; font-weight: 600; }
 .grid span, .rows span, .cols li { font-size: 28px; line-height: 1.35; color: var(--soft); }
-.under { left: 200px; top: 906px; font-size: 34px; font-weight: 600; }
+.under { left: 200px; top: 936px; font-size: 34px; font-weight: 600; }
 .cols { left: 200px; top: 320px; width: 1520px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
 .cols > div { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 34px 38px 40px; min-height: 500px; }
 .cols h3 { margin: 0 0 22px; }
@@ -353,7 +353,7 @@ html:not(.opened) #s-title .rise { opacity: 0; transform: translateY(26px); }
     <li><i>1</i><b data-e>AI</b><span data-e>Reads the criteria out of the brief</span></li>
     <li><i>2</i><b data-e>You</b><span data-e>Pick a side on every criterion. No agent runs before this</span></li>
     <li><i>3</i><b data-e>Two AI advocates</b><span data-e>Each argues one project, quoting it word for word, then answers the other once</span></li>
-    <li><i>4</i><b data-e>AI, then code</b><span data-e>The comparison runs twice, swapped. A call is kept only if it held both times</span></li>
+    <li><i>4</i><b data-e>AI, then code</b><span data-e>Runs twice, swapped. A flip gets one follow-up. Flip again: too close to call</span></li>
     <li><i>5</i><b data-e>You, again</b><span data-e>Keep or change your pick on each row where the AI saw it differently</span></li>
     <li><i>6</i><b data-e>A professor, if you ask</b><span data-e>Sees the brief and both projects, and answers blind</span></li>
   </ol>
@@ -365,10 +365,10 @@ html:not(.opened) #s-title .rise { opacity: 0; transform: translateY(26px); }
     <div><h3 data-e>Built and Tested</h3><ul>
       <li data-e>The whole flow, from the brief to next steps</li>
       <li data-e>Quote checks, the order swap and the blind review, each with tests</li>
-      <li data-e>A live-AI pipeline, tested against a stand-in model</li>
+      <li data-e>One live run with a real model, on four test pairs</li>
     </ul></div>
     <div><h3 data-e>Not Yet</h3><ul>
-      <li data-e>A run against a real model, so the quality of its arguments is unknown</li>
+      <li data-e>Repeat live runs, or checking the AI's calls against a person's</li>
       <li data-e>Anyone outside the team using it</li>
       <li data-e>PDF and Word upload, and removing names before the AI reads</li>
     </ul></div>

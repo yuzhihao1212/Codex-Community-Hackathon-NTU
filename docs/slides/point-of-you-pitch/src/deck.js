@@ -126,7 +126,10 @@ addEventListener("keydown", (e) => {
   else if (k === "q" || k === "Q") show(at >= MAIN ? back : MAIN);
   else if (k === "Escape" && at >= MAIN) show(back);
   else if (k === "r" || k === "R") playClip(ALL[at].clip);
-  else if (k === "f" || k === "F") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+  else if (k === "f" || k === "F") {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen?.();
+  }
   else if (k === "e" || k === "E") toggleEdit();
 });
 // A click or a tap moves on. A swipe to the right goes back. The scroll wheel does nothing, so a stray scroll can't skip a slide.
