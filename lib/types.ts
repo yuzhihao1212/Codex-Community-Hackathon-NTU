@@ -23,6 +23,8 @@ export interface Point {
   claim: string;
   /** Only quotes found word for word in the advocate's own project survive. */
   quotes: string[];
+  /** Words to lift out of the first quote on stage. The screen marks one only if it's in the quote word for word. */
+  keys?: string[];
 }
 
 export interface AdvocateCase {
@@ -37,6 +39,8 @@ export interface AdvocateCase {
 export interface Rebuttal {
   side: Side;
   reply: string;
+  /** Words to lift out of the reply on stage, word for word. */
+  keys?: string[];
   /** One thing this advocate's own project could learn from the other one. */
   learn: string;
   learnCriterionId: string;
@@ -86,6 +90,8 @@ export interface Case {
   criteriaSource: Source;
   /** Null until the student has judged. No agent runs before that. */
   studentPicks: Record<string, Pick> | null;
+  /** The student's picks after the hearing: kept or changed on each row where the AI saw it differently. The first picks stay as they were. */
+  finalPicks?: Record<string, Pick>;
   hearing: Hearing;
   reviews: Review[];
 }

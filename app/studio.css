@@ -46,11 +46,9 @@
 /* Each thing arrives when its step does. Sprites sit on some of these cards, so they slide and never turn. */
 @keyframes arrive { from { opacity: 0; transform: translateY(18px); } }
 @keyframes land { from { transform: translateY(-16px) scale(0.6); } }
-@keyframes turn { from { transform: perspective(240px) rotateY(180deg); background: var(--accent); border-color: var(--accent); } }
 @keyframes swing { from { opacity: 0; transform: perspective(1400px) rotateY(-40deg) translateX(90px); } }
 @keyframes show { from { opacity: 0; } }
 .stepper .now .n { animation: land 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
-.rounds .done .mark { animation: turn 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
 .docs .card, .detail .sides .card, .detail .call, .steps-list li, .section .card { animation: arrive 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
 .docs .card:nth-child(2), .detail .sides .card:nth-child(2), .steps-list li:nth-child(2) { animation-delay: 0.07s; }
 .detail .call, .steps-list li:nth-child(3) { animation-delay: 0.14s; }
@@ -61,3 +59,44 @@
 .stage .phone-body { animation: none; }
 .stage .phone-frame { transform-origin: left center; animation: swing 0.7s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
 .stage .phone-bow { animation: show 0.3s 0.65s both; }
+
+/* The hearing, played out: the logo's two discs face each other and one speaks at a time. */
+.spar { display: grid; grid-template-columns: 132px minmax(0, 1fr) 132px; gap: 24px; align-items: center; min-height: 340px; margin-bottom: 8px; }
+.spar-who { grid-row: 1; display: grid; justify-items: center; gap: 14px; font-weight: 700; font-size: 14px; text-align: center; }
+.spar-who.a { grid-column: 1; }
+.spar-who.b { grid-column: 3; }
+.spar-mid { grid-row: 1; grid-column: 2; }
+.spar-disc { width: 104px; height: 104px; border-radius: 50%; background: var(--accent); position: relative; transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.spar-who.b .spar-disc { background: var(--ink); }
+.spar-eye { position: absolute; top: 30%; right: 14%; width: 28%; height: 28%; border-radius: 50%; border: 5px solid var(--ink); }
+.spar-who.b .spar-eye { right: auto; left: 14%; border-color: var(--paper); }
+.spar.talking .spar-disc { transform: scale(0.92); }
+.spar-who.a.on .spar-disc { transform: translateX(22px) scale(1.12); }
+.spar-who.b.on .spar-disc { transform: translateX(-22px) scale(1.12); }
+.spar-say { max-width: 640px; padding: 22px 24px; font-size: 17px; line-height: 1.5; animation: arrive 0.4s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.spar-say.b { margin-left: auto; }
+.spar-say .quote { font-size: 21px; line-height: 1.55; margin-bottom: 12px; }
+.spar-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.spar-call { display: grid; justify-items: center; gap: 18px; text-align: center; font-size: 17px; line-height: 1.5; animation: arrive 0.4s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.spar-call .who { margin: 0; }
+.spar-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; max-width: 520px; }
+.spar-slot { display: grid; justify-items: center; gap: 10px; font-weight: 700; font-size: 14px; }
+.spar-well { min-height: 44px; display: flex; gap: 6px; align-items: center; }
+.spar-well .tok.ai { animation: land 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+/* Key words leave the line and collect under the advocate who said them. The lilac wash is the project's own words; grey is the advocate's. */
+.spar-k { font-weight: 700; box-shadow: inset 0 -2px 0 var(--ink); }
+/* The pile hangs below its disc without moving it, so the discs hold still as chips land. */
+.spar-who { position: relative; }
+.spar-keep { position: absolute; top: 100%; left: 50%; translate: -50% 0; width: 156px; display: grid; justify-items: center; gap: 6px; margin: 12px 0 0; padding: 0; font-weight: 600; font-size: 13px; line-height: 1.3; }
+.spar-chip { position: relative; z-index: 2; max-width: 156px; background: var(--accent-wash); border-radius: 12px; padding: 5px 10px 0; border-bottom: 5px solid transparent; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.spar-chip.plain { background: var(--wash); }
+.btn[aria-disabled="true"] { opacity: 0.35; cursor: default; }
+@media (max-width: 700px) {
+  .spar { grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: 0; gap: 16px; }
+  .spar-who.b { grid-column: 2; }
+  .spar-keep { position: static; translate: none; width: auto; margin: 0; }
+  .spar-mid { grid-row: 2; grid-column: 1 / -1; min-height: 260px; }
+  .spar-disc { width: 64px; height: 64px; }
+  .spar-eye { border-width: 3px; }
+  .spar-say .quote { font-size: 18px; }
+}

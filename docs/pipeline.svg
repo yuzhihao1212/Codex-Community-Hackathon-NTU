@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 470" font-family="'Avenir Next', Avenir, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>How Point of You runs one comparison</title>
+  <desc>Six steps in a row. The AI reads the criteria out of the brief. You pick a side on every criterion. Two AI advocates argue one project each, quoting it. Each answers the other once. The comparison runs twice with the projects swapped. A professor, only if you ask, answers without seeing anyone else's view. Under the three AI rounds, code checks every answer: a quote must be in the project word for word, a call must hold when the projects swap places, and no links, markup or grades get through.</desc>
+  <rect width="1280" height="470" rx="24" fill="#fff"/>
+  <rect x=".5" y=".5" width="1279" height="469" rx="23.500" fill="none" stroke="#d5d3da"/>
+
+  <g font-size="13" fill="#5b5963">
+    <circle cx="48" cy="44" r="9" fill="#b69cff"/><text x="64" y="48.500">You</text>
+    <circle cx="124" cy="44" r="9" fill="#16151a"/><text x="140" y="48.500">AI</text>
+    <circle cx="188" cy="44" r="8" fill="#fff" stroke="#16151a" stroke-width="2"/><text x="204" y="48.500">Professor</text>
+    <rect x="290" y="35" width="18" height="18" rx="5" fill="#f4f3f5" stroke="#d5d3da"/><text x="316" y="48.500">Code</text>
+  </g>
+
+  <g fill="none" stroke="#d5d3da" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M214 160h18m-6-6 6 6-6 6M420 160h18m-6-6 6 6-6 6M626 160h18m-6-6 6 6-6 6M832 160h18m-6-6 6 6-6 6"/>
+    <path d="M1038 160h18m-6-6 6 6-6 6" stroke-dasharray="1 6"/>
+    <path d="M543 260v-22M749 260v-22M955 260v-22"/>
+  </g>
+
+  <g>
+    <rect x="36" y="84" width="174" height="152" rx="16" fill="#f4f3f5"/>
+    <rect x="242" y="84" width="174" height="152" rx="16" fill="#efe9ff"/>
+    <rect x="448" y="84" width="174" height="152" rx="16" fill="#f4f3f5"/>
+    <rect x="654" y="84" width="174" height="152" rx="16" fill="#f4f3f5"/>
+    <rect x="860" y="84" width="174" height="152" rx="16" fill="#f4f3f5"/>
+    <rect x="1066" y="84" width="178" height="152" rx="16" fill="#fff" stroke="#d5d3da" stroke-dasharray="5 5"/>
+  </g>
+
+  <g>
+    <circle cx="66" cy="116" r="12" fill="#16151a"/>
+    <circle cx="272" cy="116" r="12" fill="#b69cff"/>
+    <circle cx="478" cy="116" r="12" fill="#16151a"/><circle cx="496" cy="116" r="12" fill="#16151a" stroke="#f4f3f5" stroke-width="2"/>
+    <circle cx="684" cy="116" r="12" fill="#16151a"/><circle cx="702" cy="116" r="12" fill="#16151a" stroke="#f4f3f5" stroke-width="2"/>
+    <circle cx="890" cy="116" r="12" fill="#16151a"/>
+    <circle cx="1096" cy="116" r="11" fill="#fff" stroke="#16151a" stroke-width="2"/>
+  </g>
+
+  <g font-size="12" fill="#5b5963" text-anchor="end">
+    <text x="194" y="120">1</text><text x="400" y="120">2</text><text x="606" y="120">3</text>
+    <text x="812" y="120">4</text><text x="1018" y="120">5</text><text x="1228" y="120">If you ask</text>
+  </g>
+
+  <g font-size="16" font-weight="700" fill="#16151a">
+    <text x="54" y="162">Read the brief</text>
+    <text x="260" y="162">You judge first</text>
+    <text x="466" y="162">Advocates argue</text>
+    <text x="672" y="162">Each answers</text>
+    <text x="878" y="162">Compare twice</text>
+    <text x="1084" y="162">A professor</text>
+  </g>
+
+  <g font-size="13" fill="#5b5963">
+    <text x="54" y="186">The criteria come</text><text x="54" y="204">out of the brief</text>
+    <text x="260" y="186">A side on every</text><text x="260" y="204">criterion, before</text><text x="260" y="222">any advocate runs</text>
+    <text x="466" y="186">One project each,</text><text x="466" y="204">quoted word</text><text x="466" y="222">for word</text>
+    <text x="672" y="186">The other once,</text><text x="672" y="204">then one thing</text><text x="672" y="222">to learn from it</text>
+    <text x="878" y="186">The projects swap</text><text x="878" y="204">places for the</text><text x="878" y="222">second run</text>
+    <text x="1084" y="186">Sees the brief and</text><text x="1084" y="204">both projects only,</text><text x="1084" y="222">then answers</text>
+  </g>
+
+  <rect x="448" y="262" width="586" height="124" rx="16" fill="#fff" stroke="#d5d3da"/>
+  <rect x="466" y="280" width="18" height="18" rx="5" fill="#f4f3f5" stroke="#d5d3da"/>
+  <text x="494" y="294.500" font-size="16" font-weight="700" fill="#16151a">Code decides what is kept</text>
+  <g font-size="13" fill="#5b5963">
+    <text x="466" y="324">A quote that isn't in the advocate's own project is removed.</text>
+    <text x="466" y="346">A call that changes when the projects swap becomes "too close to call".</text>
+    <text x="466" y="368">Links, markup and grades are rejected; a labelled fallback takes their place.</text>
+  </g>
+
+  <text x="36" y="430" font-size="16" font-weight="700" fill="#16151a">One board, a chip per voice.</text>
+  <text x="262" y="430" font-size="16" fill="#5b5963">No grade, no total, no overall winner. The call stays yours.</text>
+</svg>

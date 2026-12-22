@@ -67,9 +67,20 @@ button { cursor: pointer; }
 .btn.line { background: var(--paper); color: var(--ink); border-color: var(--line); }
 .btn.line:hover { border-color: var(--ink); }
 .btn.dash { border-style: dashed; border-color: var(--ink); padding: 8px 14px; font-size: 14px; }
+.btn.dash.fill { width: 36px; height: 36px; padding: 0; flex: none; }
 .btn[aria-busy="true"] { cursor: progress; }
-.spin { animation: spin 0.9s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Thinking: the logo, taken apart. Three dots spin, then close into the mark. Sized by its font-size. */
+.think { position: relative; display: inline-block; flex: none; width: 1em; height: 1em; animation: think-spin 3s cubic-bezier(0.6, 0, 0.3, 1) infinite; }
+.think span { position: absolute; left: 50%; top: 50%; width: 0.28em; height: 0.28em; margin: -0.14em; border-radius: 50%; background: currentColor; }
+.think .yours { background: var(--accent); transform: translate(-0.17em, 0) scale(1.5); animation: think-yours 3s ease-in-out infinite; }
+.think .other { transform: translate(0.17em, 0) scale(1.5); animation: think-other 3s ease-in-out infinite; }
+.think .brief { background: var(--think-ground, var(--paper)); border: 0.07em solid currentColor; transform: scale(0.8); animation: think-brief 3s ease-in-out infinite; }
+.btn:not(.line) .think { --think-ground: var(--ink); }
+@keyframes think-spin { 0%, 25% { transform: rotate(0); } 100% { transform: rotate(360deg); } }
+@keyframes think-yours { 0%, 8%, 100% { transform: translate(-0.17em, 0) scale(1.5); } 30%, 78% { transform: translate(-0.26em, 0.15em); } }
+@keyframes think-other { 0%, 8%, 100% { transform: translate(0.17em, 0) scale(1.5); } 30%, 78% { transform: translate(0.26em, 0.15em); } }
+@keyframes think-brief { 0%, 8%, 100% { transform: scale(0.8); } 30%, 78% { transform: translate(0, -0.3em); } }
 
 /* Start: the logo is the menu. Its two discs and its ring pull apart into the three circles to fill. */
 .veil { opacity: 0; visibility: hidden; }
@@ -190,14 +201,11 @@ button.cell:hover .slot { border-color: var(--ink); transform: scale(1.08); }
 .sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .who { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; margin-bottom: 10px; }
 .call { display: flex; gap: 14px; align-items: flex-start; margin-top: 16px; padding: 0 6px; }
-.call .next { margin-top: 6px; font-weight: 600; }
+.call { font-size: 19px; line-height: 1.5; }
+.call .next { margin-top: 6px; font-weight: 600; font-size: 16px; }
 
-.rounds { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0 0 28px; font-size: 16px; }
-.rounds li { display: flex; align-items: center; gap: 12px; }
-.rounds .waiting { color: var(--soft); }
-.rounds .mark { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--line); flex: none; }
-.rounds .done .mark { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-.rounds .doing .mark { background: var(--accent); border-color: var(--accent); }
+/* What the AI is working on, in one line. It keeps its height when the line goes, so the stage below doesn't jump. */
+.rounds { display: flex; align-items: center; gap: 12px; min-height: 26px; margin: 0 0 28px; font-size: 16px; }
 
 /* The professor's phone, beside the window. */
 .phone { flex: none; width: 348px; position: sticky; top: 16px; }
@@ -226,6 +234,12 @@ button.cell:hover .slot { border-color: var(--ink); transform: scale(1.08); }
 .choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
 .choice { background: var(--paper); border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 8px; font-weight: 600; font-size: 14px; line-height: 1.2; transition: transform 0.12s; }
 .choice:hover { border-color: var(--ink); }
+.choice:disabled { cursor: default; }
+.choice:disabled:hover { border-color: var(--line); }
+.choice:disabled[aria-pressed="true"]:hover { border-color: var(--accent); }
+.choices.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.second .card.missing { box-shadow: inset 0 0 0 2px var(--ink); }
+.second-move { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 19px; font-weight: 700; margin-bottom: 10px; }
 .choice[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); font-weight: 700; transform: scale(1.03); }
 .ask { margin-bottom: 12px; }
 .ask.missing { box-shadow: inset 0 0 0 2px var(--ink); }

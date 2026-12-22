@@ -66,6 +66,32 @@ export async function savePicks(id: string, body: Record<string, unknown>): Prom
   return c;
 }
 
+/**
+ * The second look. After the hearing the student keeps or changes their pick on each row where the AI
+ * saw it differently. The first picks are never rewritten, so the change can be seen. It's asked once.
+ */
+export async function saveSecondLook(id: string, body: Record<string, unknown>): Promise<Case> {
+  const c = await load(id);
+  const verdicts = c.hearing.verdicts;
+  if (!c.studentPicks || !verdicts) throw new HttpError(409, "Hear both sides first.");
+  if (c.finalPicks) throw new HttpError(409, "You've already taken your second look.");
+  const given = (body.picks ?? {}) as Record<string, unknown>;
+  const final = { ...c.studentPicks };
+  for (const verdict of verdicts) {
+    const before = c.studentPicks[verdict.criterionId];
+    if (before === verdict.upperHand) continue;
+    const now = given[verdict.criterionId];
+    if (now !== before && now !== verdict.upperHand) {
+      const name = c.criteria.find((x) => x.id === verdict.criterionId)?.name ?? verdict.criterionId;
+      throw new HttpError(400, `Keep or change your pick for "${name}".`);
+    }
+    final[verdict.criterionId] = now as Pick;
+  }
+  c.finalPicks = final;
+  await getStore().put(c);
+  return c;
+}
+
 const ORDER: Step[] = ["advocates", "rebuttals", "verdicts"];
 
 /** Runs one round of the hearing. Each round runs once; asking again returns what's stored. */

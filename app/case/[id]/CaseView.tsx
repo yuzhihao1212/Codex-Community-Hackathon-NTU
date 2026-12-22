@@ -2,22 +2,19 @@
 
 // The student's page, steps 2 to 4: judge, hear both sides, see what to do next.
 // Asking a professor is an extra, open from step 3 on. It isn't a step and nothing waits on it.
-import { Check, Loader2, Smartphone, UserPlus, X } from "lucide-react";
+import { ArrowRight, Smartphone, UserPlus, X } from "lucide-react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/components/api";
 import { Board, Detail, aiToken, initials } from "@/components/Board";
 import type { Token } from "@/components/Board";
+import { DemoFill } from "@/components/DemoFill";
 import { FESTIVE, Sprite } from "@/components/Festive";
+import { ROUNDS, Rounds } from "@/components/Rounds";
 import { Shell } from "@/components/Shell";
-import type { Case, Pick, Side, Step } from "@/lib/types.ts";
+import type { Case, Pick, Side } from "@/lib/types.ts";
 
-const ROUNDS: { step: Step; doing: string }[] = [
-  { step: "advocates", doing: "Two advocates read the projects" },
-  { step: "rebuttals", doing: "Each answers the other" },
-  { step: "verdicts", doing: "Compare twice, in swapped order" },
-];
 const SOURCE = { ai: "AI", fake: "Sample answers", fallback: "Saved answers" } as const;
 
 /** The professor's link for a real phone. Only rendered in the browser, after the hearing. */
@@ -59,8 +56,14 @@ export function CaseView({ id }: { id: string }) {
     window.scrollTo({ top: 0 });
   };
   const [chosen, setChosen] = useState<string | null>(null);
+  /** The second look: keep or change, on each row where the AI saw it differently. */
+  const [second, setSecond] = useState<Record<string, Pick>>({});
+  const [undecided, setUndecided] = useState<string[]>([]);
   /** The professor's phone and link are out. The student opens them; they never open by themselves. */
   const [asking, setAsking] = useState(false);
+  /** The hearing is being played out on stage. The board waits for its last line. */
+  const [playing, setPlaying] = useState(false);
+  const endPlay = useCallback(() => setPlaying(false), []);
   const running = useRef(false);
 
   /** Runs whichever rounds are left, one request each, showing each as it lands. */
@@ -68,6 +71,7 @@ export function CaseView({ id }: { id: string }) {
     if (running.current) return;
     running.current = true;
     setError("");
+    if (ROUNDS.some(({ step }) => !from.hearing[step])) setPlaying(true);
     try {
       let current = from;
       for (const { step } of ROUNDS) {
@@ -93,7 +97,7 @@ export function CaseView({ id }: { id: string }) {
   }, [id, hear]);
 
   // A professor may answer at any time once the link is out. Look more often while the phone is on screen.
-  const done = Boolean(c?.hearing.verdicts);
+  const done = Boolean(c?.hearing.verdicts) && !playing;
   useEffect(() => {
     if (!done) return;
     const timer = setInterval(() => {
@@ -123,8 +127,14 @@ export function CaseView({ id }: { id: string }) {
 
   if (!c.studentPicks) {
     const mine: Token = { id: "you", label: "You", name: "Your call", kind: "you", picks };
+    // The demo F picks as the stage script does: your own project on every row but the second.
+    const own: Side = c.mine ?? "a", other: Side = own === "a" ? "b" : "a";
+    const fill = () => {
+      setPicks((now) => ({ ...Object.fromEntries(c.criteria.map((x, i) => [x.id, i % 4 === 1 ? other : own])), ...now }));
+      setMissing([]);
+    };
     return (
-      <Shell step={2}>
+      <Shell step={2} end={<DemoFill onFill={fill} />}>
         <h1>Which is stronger?</h1>
         <div className="docs">
           {(["a", "b"] as Side[]).map((side) => (
@@ -166,7 +176,6 @@ export function CaseView({ id }: { id: string }) {
   ];
   const apart = ai.length ? c.criteria.filter((x) => c.studentPicks?.[x.id] !== ai[0].picks[x.id]) : [];
   const selected = c.criteria.find((x) => x.id === chosen) ?? apart[0] ?? c.criteria[0];
-  const waitingOn = ROUNDS.findIndex(({ step }) => !c.hearing[step]);
   const total = c.criteria.length;
 
   const headline = at === 4 ? "What to do next"
@@ -177,7 +186,7 @@ export function CaseView({ id }: { id: string }) {
   const reviewUrl = typeof window === "undefined" ? "" : `${window.location.origin}/review/${c.reviewKey}`;
   const phone = done && asking && (
     <aside className="phone" aria-label="The professor's phone">
-      <div className="phone-cap"><Smartphone size={18} aria-hidden />Professor answering</div>
+      <div className="phone-cap"><Smartphone size={18} aria-hidden />Professor’s phone</div>
       <div className="phone-body">
         <div className="phone-frame"><iframe src={`/review/${c.reviewKey}`} title="The professor's page" /></div>
         <Sprite name="bow" px={4} className="phone-bow" />
@@ -186,24 +195,35 @@ export function CaseView({ id }: { id: string }) {
   );
   const sides: Side[] = c.mine ? [c.mine] : ["a", "b"];
   const other = (side: Side): Side => (side === "a" ? "b" : "a");
+  const nameOf = (pick: Pick) => (pick === "even" ? "Too close" : c.projects[pick].title);
+  const first = c.studentPicks;
+  /** The quote that argues against the student's first pick on a row. */
+  const against = (criterionId: string) => {
+    const mineWas = first[criterionId], aiSaid = ai[0]?.picks[criterionId];
+    const side: Side | null = mineWas !== "even" ? other(mineWas) : aiSaid && aiSaid !== "even" ? aiSaid : null;
+    return side ? advocates?.[side].points.find((p) => p.criterionId === criterionId)?.quotes[0] : undefined;
+  };
+  const changed = c.finalPicks ? apart.filter((x) => c.finalPicks![x.id] !== first[x.id]) : [];
+
+  /** Next steps wait for the second look, the way the hearing waited for the first. */
+  async function onward() {
+    if (!c || c.finalPicks || apart.length === 0) return setAt(4);
+    const left = apart.filter((x) => !second[x.id]).map((x) => x.id);
+    setUndecided(left);
+    if (left.length) return document.getElementById("second")?.scrollIntoView({ block: "center", behavior: "smooth" });
+    try {
+      setCase(await api<Case>(`/cases/${id}/second-look`, { picks: second }));
+      setAt(4);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong. Try again.");
+    }
+  }
 
   return (
     <Shell step={done ? at : 3} reach={done ? 4 : 0} onStep={setAt} side={phone}
       end={verdicts && verdicts[0]?.source !== "ai" && <span className="pill">{SOURCE[verdicts[0].source]}</span>}>
       <h1>{headline}</h1>
-      {!done && (
-        <ol className="rounds" aria-live="polite">
-          {ROUNDS.map(({ step, doing }, i) => (
-            <li key={step} className={i < waitingOn ? "done" : i === waitingOn ? "doing" : "waiting"}>
-              <span className="mark">
-                {i < waitingOn ? <Check size={16} aria-label="Done" />
-                  : i === waitingOn && !error ? <Loader2 size={16} className="spin" aria-label="Working" /> : null}
-              </span>
-              {doing}
-            </li>
-          ))}
-        </ol>
-      )}
+      {!done && <Rounds c={c} stuck={Boolean(error)} onEnd={endPlay} />}
       {error && (
         <div className="error" role="alert" style={{ marginBottom: 24 }}>
           <p>{error}</p>
@@ -211,7 +231,7 @@ export function CaseView({ id }: { id: string }) {
         </div>
       )}
 
-      {at === 3 && (
+      {at === 3 && done && (
         <>
           <Board key="board" criteria={c.criteria} projects={c.projects} tokens={tokens}
             selected={advocates ? selected.id : undefined} onSelect={advocates ? setChosen : undefined} />
@@ -229,11 +249,55 @@ export function CaseView({ id }: { id: string }) {
               </div>
             </details>
           )}
+          {apart.length > 0 && (
+            <section className="section second" id="second" aria-label="Keep or change your picks">
+              <h2>After hearing both sides</h2>
+              <div className="grid2">
+                {apart.map((x) => {
+                  const quote = against(x.id);
+                  const now = c.finalPicks?.[x.id] ?? second[x.id];
+                  return (
+                    <div key={x.id} role="group" aria-label={x.name} className={undecided.includes(x.id) ? "card missing" : "card"}>
+                      <div className="who">{x.name}</div>
+                      {quote && <p className="quote"><mark>{quote}</mark></p>}
+                      <div className="choices two">
+                        {[first[x.id], ai[0].picks[x.id]].map((pick, i) => (
+                          <button key={pick} type="button" className="choice" aria-pressed={now === pick} disabled={Boolean(c.finalPicks)}
+                            onClick={() => {
+                              setSecond((was) => ({ ...was, [x.id]: pick }));
+                              setUndecided((was) => was.filter((u) => u !== x.id));
+                            }}>{i === 0 ? "Keep" : "Change to"} {nameOf(pick)}</button>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
         </>
       )}
 
       {at === 4 && verdicts && (
         <>
+          {c.finalPicks && apart.length > 0 && (
+            <section className="section" style={{ marginTop: 8 }}>
+              <h2>{changed.length === 0 ? `You kept your pick on ${apart.length === 1 ? "the row" : `all ${apart.length} rows`} where the AI differed`
+                : `You changed ${changed.length} of ${apart.length} picks after hearing both sides`}</h2>
+              <div className="grid2">
+                {apart.map((x) => {
+                  const moved = c.finalPicks![x.id] !== first[x.id];
+                  return (
+                    <div className="card" key={x.id}>
+                      <div className="who">{x.name}</div>
+                      <p className="second-move">{moved ? <>{nameOf(first[x.id])} <ArrowRight size={18} aria-label="changed to" /> {nameOf(c.finalPicks![x.id])}</> : <>Kept {nameOf(first[x.id])}</>}</p>
+                      {moved && against(x.id) && <p className="quote"><mark>{against(x.id)}</mark></p>}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
           {sides.map((side) => (
             <section className="section" key={side} style={{ marginTop: 8 }}>
               <h2>For {c.projects[side].title}</h2>
@@ -287,7 +351,7 @@ export function CaseView({ id }: { id: string }) {
             {asking ? <X size={18} aria-hidden /> : <UserPlus size={18} aria-hidden />}
             {asking ? "Close the professor\u2019s page" : "Ask a professor"}
           </button>
-          {at === 3 && <button type="button" className="btn" onClick={() => setAt(4)}>See next steps</button>}
+          {at === 3 && <button type="button" className="btn" onClick={onward}>See next steps</button>}
           {at === 4 && <Link href="/" className="btn line">Start a new comparison</Link>}
         </div>
       )}

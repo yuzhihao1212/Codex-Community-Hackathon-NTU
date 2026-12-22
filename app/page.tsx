@@ -6,8 +6,10 @@ import { Check, History, Play, Plus, Upload, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/components/api";
+import { DemoFill } from "@/components/DemoFill";
 import { Sprite, TreeAndGift } from "@/components/Festive";
 import { Shell } from "@/components/Shell";
+import { Thinking } from "@/components/Thinking";
 import type { Case, Project, Side } from "@/lib/types.ts";
 
 type Draft = { brief: string; a: Project; b: Project };
@@ -106,6 +108,21 @@ export default function Start() {
     setView("files");
   }
 
+  /** The demo F: the sample goes into whatever is still empty. What you typed stays. */
+  async function fill() {
+    try {
+      const sampled = await api<Draft>("/sample");
+      setDraft((d) => ({
+        brief: d.brief.trim() ? d.brief : sampled.brief,
+        a: d.a.text.trim() ? d.a : { text: sampled.a.text, title: d.a.title.trim() || sampled.a.title },
+        b: d.b.text.trim() ? d.b : { text: sampled.b.text, title: d.b.title.trim() || sampled.b.title },
+      }));
+      setError("");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong. Try again.");
+    }
+  }
+
   // On the menu the three shapes are the lilac disc, the ring and the black disc of the logo.
   function choose(slot: Slot) {
     if (slot === "a") setView("files");
@@ -141,7 +158,7 @@ export default function Start() {
   };
 
   return (
-    <Shell step={1} stepsHidden={!files} quiet={view === "boot" || view === "intro"}
+    <Shell step={1} stepsHidden={!files} quiet={view === "boot" || view === "intro"} end={files && <DemoFill onFill={fill} />}
       onHome={() => { setOpen(null); setView("menu"); }}>
       <h1 className={files ? "unveil" : "veil"}>Two projects, one brief</h1>
       <p className={files ? "lede unveil" : "lede veil"}>{TAGLINE}</p>
@@ -187,7 +204,7 @@ export default function Start() {
       <div className={files ? "foot unveil" : "foot veil"}>
         <span className="foot-left"><TreeAndGift />{error && <span className="error" role="alert">{error}</span>}</span>
         <button type="button" className="btn" aria-busy={busy} onClick={compare}>
-          {busy ? "Reading the brief" : "Compare projects"}
+          {busy ? <><Thinking size={20} />Reading the brief</> : "Compare projects"}
         </button>
       </div>
     </Shell>

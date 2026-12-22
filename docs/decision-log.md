@@ -2,6 +2,116 @@
 
 Newest first. One entry per change that alters behaviour, the interface, data or the process.
 
+## 2026-12-22 · A Public Showcase Repo with No Code, Drafted
+- **From → to:** one private repo → a second folder beside it, `../PointOfYou-showcase`, holding a README, a LICENSE, the nine screenshots, the cover and the pipeline diagram. No code, no `AGENTS.md`, no decision log, no deck. It isn't a git repo yet and nothing is on GitHub.
+- **Why:** ZhiHao chose "Draft showcase repo" in chat on 22 Dec, after the README entry below offered it. It's what TriVerity has.
+- **Problem it solves:** the code repo is private, so there's nothing to link from a profile, a CV or a hackathon gallery.
+- **Why this way:** making this repo public lost: it would publish the code, the decision log and the stage notes in one step. The showcase README drops the run, API and deploy sections and adds a problem statement, a team table and a licence line.
+- **Trade-offs:** a public page with no code exposed. Costs: a second README to keep in step with this one, and 2.3 MB of screenshots copied by hand when they're retaken.
+- **Risks to watch:** the team table lists only the two names in the git history, with roles read off commit subjects, and the licence names "the Point of You team"; both need ZhiHao's check before it goes public. Its "Status of the Numbers" makes no claim about a live run, so it holds whichever branch ships.
+- **Verified:** every image the README links exists in the folder. Not checked: how it renders on GitHub.
+- **Status:** drafted, not a repo yet, not published. Updated the same day: ZhiHao gave the four members (Yu ZhiHao, Yuhao Zhu, Casey, Joyce) and asked for a licence that stops use without permission, so both repos now carry an all-rights-reserved `LICENSE` naming the four, and a Team section with names only. Roles were dropped because only two could be read from the git history. An open-source licence lost: each one grants use. Cost: nobody can build on it without asking, and GitHub's terms still let people view and fork a public repo.
+
+## 2026-12-22 · The README Becomes a Showcase Page
+- **From → to:** a text-only README that opened on a paragraph and went straight to the pipeline table → a README laid out like TriVerity's: a cover (`docs/screenshots/cover.svg`), the tagline and thesis, a made-up-data notice, a table of what the code holds to, six screenshots in a grid, a pipeline diagram (`docs/pipeline.svg`), "What It Won't Do", a repository layout, "What's Next" and "Built With". The run, stage, API and deploy sections keep their words. `scripts/screenshots.mjs` retakes the nine screenshots in `docs/screenshots/`. The API table gains the second-look call, and `package.json` gets a description.
+- **Why:** ZhiHao asked in chat on 22 Dec to polish the repo for showcase "similar like how TriVerity did".
+- **Problem it solves:** a visitor had to run the app to see it. Nothing on the repo's front page showed the board, the hearing or the professor's phone.
+- **Why this way:** the fresh judge's screenshots (14:38) lost: they predate the second look and the chip fixes. A cover shot from the pitch deck lost: it caught the snow mid-gather with no words, in a look that isn't the app's. A Mermaid diagram lost to a drawn SVG, which uses the app's own colours for you, the AI, a professor and code. A team section and a `LICENSE` were added later the same day; see the entry above. A separate public showcase repo with no code (what TriVerity has) is not made; that's ZhiHao's call.
+- **Trade-offs:** the front page now shows the product. Costs: 2.3 MB of PNGs in the repo, and screenshots that go stale when those screens change (about a minute to retake). The cover and diagram are SVGs set in Avenir Next, so off a Mac they fall back to another sans. The README is longer.
+- **Risks to watch:** the "How It Works" table and "Status of the Numbers" describe `ui-3d-studio`. `main` has PR #3's agent pipeline (a follow-up round, a reported live run), so both need rewriting when `main` is merged in, and the README will conflict there. Every screenshot is sample data; the notice under the title says so.
+- **Verified:** the nine screenshots were taken by the script from the app in fake mode and each was looked at; the cover and diagram were rendered and looked at. The three rules in the top table were matched to tests in `lib/checks.test.ts` and `lib/cases.test.ts`. Lint, types and 31 tests pass. No paid call. Not checked: how the README renders on GitHub (light and dark), and `next build` (the shared checkout had a dev server running on `.next`).
+- **Status:** built on `ui-3d-studio`, not committed.
+
+## 2026-12-22 · The Deck's Backup Slides Follow the Merged Agent Pipeline
+- **From → to:** "How It Works" said a flipped call is simply dropped, and "What Is Real Today" listed a run against a real model under "Not Yet" → card 4 now says a flip gets one follow-up before it becomes too close to call, a live run on four test pairs moves to "Built and Tested", and "Not Yet" names repeat live runs and checking the AI's calls against a person's.
+- **Why:** PR #3 (merged to `main` 22 Dec) added the Judge's follow-up round and reports a live run on `gpt-5.4`. ZhiHao approved the slide update in chat after a read of that PR.
+- **Problem it solves:** a judge who asks "have you run it on a real model?" would have been shown a slide saying no, minutes after a teammate says yes.
+- **Why this way:** the slide carries no figures. The PR's "100% stable" counts rows after the follow-up (11 of 13 held on the first pass), comes from one run, and has no results file in the repo, so quoting it would invite a question we can't answer from the screen.
+- **Trade-offs:** the slides now describe `main`, and the follow-up round isn't on `ui-3d-studio` until `main` is merged in. The live-run line rests on a teammate's report, not on anything rerun here.
+- **Risks to watch:** if the follow-up round is switched off for the demo (`JUDGE_CROSS_EXAMINE=false`), card 4 is wrong again. The first recording still shows the old round loaders, replaced in `1f022e4`.
+- **Verified:** rebuilt; both slides viewed as stills at 1920×1080, card 4 fits in three lines, lint clean. No live call made. Not rehearsed.
+- **Status:** built, not committed.
+
+## 2026-12-22 · One Loader: The Logo, Taken Apart
+- **From → to:** five Christmas line drawings (one per kind of AI work), three of them in a row of circles above the hearing that ticked off each round. Now one loader everywhere: the logo's lilac disc, black disc and ring spin as three dots, then close into the mark. The hearing shows it beside one line naming the round the AI is on; the line goes when the last round is back. Step 1's button uses the same loader.
+- **Why:** ZhiHao asked in chat on 22 Dec to simplify the loading animation "like OtherWise", then for "3 dots morphing and spinning", and picked this from two mockups.
+- **Problem it solves:** the row of rounds was a second stepper under the real one, and each drawing had to be learnt. OtherWise waits with one pulsing dot and one line.
+- **Why this way:** a single pulsing dot (OtherWise's own) and three small dots in a row were mocked up first and passed over for something with more character. Three ink dots that orbit and merge lost to this: it could be any app's spinner, while these three shapes are what the AI is reading.
+- **Trade-offs:** about 45 fewer lines, and one loader to keep where there were five. The cost: a student no longer sees "Compare twice, in swapped order" until that round starts, and nothing ticks off the rounds that are done. One cycle is 3 s, so a short wait shows only part of it. Lilac now appears in a loader, where the old rule kept loaders in ink; it still means your project.
+- **Risks to watch:** at 20 px in the button the ring is under 6 px across; if it reads as a smudge, use a plainer loader there. The pitch deck's recordings still show the old row of circles until they're recorded again.
+- **Verified:** in the browser on fake data (`npm run stage`, each round held 1.5 s) at 1280 px: step 1's button showed the loader beside "Reading the brief"; on the hearing the line read "Two advocates read the projects", "Each answers the other", "Compare twice, in swapped order" at 0, 1.5 and 3 s and was gone at 4.6 s, and the stage below never moved. No console errors. Lint, types and 31 tests pass. Not checked: a failed round, reduced motion, Safari or Firefox, a real phone, a live case.
+- **Status:** built on `ui-3d-studio`, not committed. Mockups were shown in chat.
+
+## 2026-12-22 · A Second Look: Keep or Change Your Pick After the Hearing
+- **From → to:** picks were final and step 4 was a to-do list. Now, on each row where the AI saw it differently, step 3 ends with a card: the quote against your pick, and "Keep" or "Change to". Step 4 opens with "You changed 1 of 2 picks after hearing both sides" and the quote behind each change. The first picks are stored untouched beside the final ones (`finalPicks`).
+- **Why:** the fresh judge's hardest question was what shows students judge better afterwards; nothing recorded a changed mind. ZhiHao chose a card per row over moving the chip on the board (chat, 22 Dec).
+- **Problem it solves:** "you learn to judge by judging" had nothing on screen to show for it, and the demo ended on admin buttons.
+- **Why this way:** moving the chip lost: nothing tells you it can move, and you could leave without deciding. Offering all three answers lost: the question is keep, or go where the argument pointed.
+- **Trade-offs:** two more presses and one more thing to scroll to; the stage script drops a line to fit. It's asked once and can't be undone. The board still shows the first picks.
+- **Risks to watch:** a count of changed picks must never read as a score: keeping a pick is shown as plainly as changing one. Rows where you and the AI agreed aren't asked, so agreement goes unexamined.
+- **Verified:** in the browser on fake data: next steps wouldn't open until both rows were answered, and step 4 showed "You changed 1 of 2". Two new tests: it waits for the hearing, never rewrites the first picks, is asked once, and takes only keep or the AI's call. 31 tests pass. Not checked: 375 px wide, the professor's page (unchanged), a live case.
+- **Status:** built on `ui-3d-studio`, not committed.
+
+## 2026-12-22 · The Pitch Runs from One HTML Deck, with the App Recorded
+- **From → to:** the two-minute pitch was a live click-through of the app (`docs/demo-script.md`) → one file, `docs/slides/point-of-you-pitch.html`: nine presses, with the app shown as four recordings made in stage mode. The live app stays open behind it for questions.
+- **Why:** ZhiHao asked in chat for an HTML deck, slightly Christmas, with 3D, particles and morphs, and for the app to be recorded "so it doesn't depend on live app calls".
+- **Problem it solves:** the live run is about a dozen presses across two pages, on a venue network that dropped two installs that morning. One mis-click or slow load costs a large part of a two-minute slot.
+- **Why this way:** three looks were mocked up. Night studio won (ZhiHao's pick): a dark stage, the logo's two discs and ring as 3D objects, and snow that gathers into the logo. Light studio (the closest to the app, and the one recommended) and Pixel winter lost. Title and closing slides around a live demo, and the live app inside the deck, were both dropped because they still need the server.
+- **Trade-offs:** needs no server or network on stage and plays the same every time. Costs a 17 MB file, a look that differs from the app's light studio, and recordings that go stale when those screens change (record again with `node record/rec.mjs`, about 2 minutes, then `node build.mjs`). The room watches a recording, not the product running.
+- **Risks to watch:** the recordings use the hand-written sample answers; the deck says so under every one. A judge may ask to see it live. The recordings run 71 s of the 120 s slot. They show the app as it stood around `738a242`, so record again after any change to those screens.
+- **Verified:** built; walked in headless Chrome in real time: all nine presses, the four recordings play, Q, Esc, R and N work, nothing sits off the stage. Each claim on the question slides was checked against the tests in `lib/`. No paid call: the recorder refuses to run unless the app is in fake mode. Not checked: on a projector, in Safari or Firefox, or timed against the spoken script.
+- **Status:** committed `55f5aa8`.
+
+## 2026-12-22 · The Demo Tells One Story: Testing
+- **From → to:** the hearing staged "Problem and users", where the student and the AI agree, while the pitch opens on testing. Now the hearing stages the point the student's own advocate leads with, and the sample leads with testing. In the professor's page after sending, the professor's chips are outlined and the student's are lilac, as on the student's board. Only quotes leave key-word chips; replies leave none. The AI's reason in the detail is larger. Five pitch lines now match the product.
+- **Why:** a fresh judge (Opus subagent that saw only the pitch, README and 13 screens, 22 Dec) found the story switched rows, two lilac "You" chips meant different people, a reply's chip put ShelfShare's numbers under QueueLess, and pitch lines contradicted the README. ZhiHao asked to fix all of it (chat).
+- **Problem it solves:** the audience was asked about 22 tests against a trial, then watched an argument about interviews.
+- **Why this way:** picking the row where student and AI differ lost: the AI's call isn't back when the hearing starts. Hiding the board while the professor answers lost for today: the phone is a staging device, and the professor's real page shows nothing until they send.
+- **Trade-offs:** the staged row now depends on the order an advocate gives its points, which a live model may not make meaningful. The piles are smaller (1 chip against 2).
+- **Risks to watch:** step 2's project cards still clip the testing facts below the fold, and the last screen is still a to-do list; both are open.
+- **Verified:** in the browser on fake data: the hearing staged testing (22 unit tests, then the time zone bug), its AI call showed You and AI apart, the detail's AI line read "in a lunch rush" in larger type, and the phone showed the professor outlined and the student lilac. 29 tests pass, one updated because point order now carries meaning. Not checked: 375 px wide, a live case.
+- **Status:** built on `ui-3d-studio`, not committed.
+
+## 2026-12-22 · Hearing Lines Wait for Next, and Their Key Words Collect
+- **From → to:** each line of the hearing left after 2 s and the next replaced it. Now a line stays until the student presses Next (Space or Enter work: Next takes the keyboard). Its key words are underlined, and on Next they fly out and collect under the disc of the advocate who said them. The last press is "See the board".
+- **Why:** ZhiHao found the hearing too fast to read (chat, 22 Dec), then proposed lifting key words into a list so things visibly happen. They picked this over each whole line dropping into a list.
+- **Problem it solves:** the sample lines are 31 to 37 words, about 8 to 10 s of reading, and they stayed for 2 s. Whatever you hadn't read was gone.
+- **Why this way:** a timer sized to each line lost: any timer is wrong for someone, and it would stretch a stage run to about 45 s. AI-written takeaways lost: they'd be claims with no quote. Key words must be in the line word for word; the screen ignores any that aren't, and a test checks the sample's.
+- **Trade-offs:** five presses where there were none, and the hearing no longer plays by itself. Key words are hand-marked for the sample only; a live case has none, so its whole quote lands as the chip (clipped to three lines) and replies leave nothing. Asking the model for key words is a prompt change not made here.
+- **Risks to watch:** two piles can read as a score. Each side speaks twice, so they stay near even, and there are no counts; never add one. The round loaders now move only while the AI is working on that round.
+- **Verified:** in the browser on fake data: a line stayed until pressed, Space turned all five pages, chips landed under the right disc (lilac for quotes, grey for replies), a non-sample case kept its whole quote, and the chip was mid-flight right after the press. Types, lint and 29 tests pass. Not checked: 375 px wide, reduced motion, a live case.
+- **Status:** built on `ui-3d-studio`, not committed.
+
+## 2026-12-22 · A Dashed F Fills the Screen for Demo Runs
+- **From → to:** a run-through meant pressing Try the sample, picking four rows by hand and pressing "Fill a sample answer" on the professor's page. Now a dashed F in the bar fills the screen it's on: step 1 (brief and both projects), step 2 (the stage script's four picks) and the professor's page (name, picks, both feedback boxes). The F key does the same outside a text box. It replaces "Fill a sample answer".
+- **Why:** ZhiHao asked for a quick way to fill each text box while testing (chat, 22 Dec). They picked one F per screen over an F on every box.
+- **Problem it solves:** every test run and rehearsal repeated the same typing and clicking, and a used case can't be replayed because picks are final.
+- **Why this way:** an F on every box lost: step 1 alone would take six presses, and it adds five or more controls. An auto-run of the whole flow lost: it would skip the student judging first, which is the product's point.
+- **Trade-offs:** fills all or nothing, so mixing your own text with sample text means editing after. It only fills what's empty and never overwrites. One extra request (`/api/demo`) per page load.
+- **Risks to watch:** it shows in fake mode only, plus the sample case's professor page as before. If a judge asks what F is, say it's a demo helper. With the phone beside the board, the F key doesn't reach the phone: click the F in it.
+- **Verified:** in the browser on fake data: F key on step 1 filled all three circles, F key on step 2 gave QueueLess, ShelfShare, QueueLess, QueueLess, and the F in the professor's phone filled four picks and four boxes. Types, lint and tests pass. Not checked: a live-mode server hiding the button, 375 px wide.
+- **Status:** built on `ui-3d-studio`, not committed.
+
+## 2026-12-22 · Each Round Gets Its Own Small Christmas Loader
+- **From → to:** one spinner in the round list while a round was out, and an empty circle before it → each round's mark holds its own ink drawing: two baubles bobbing (the advocates), a snowball thrown across (the replies), a bauble swinging (the compare). It moves while its round is on stage, holds still before, and becomes the tick after. The "Reading the brief" button gets a turning snowflake. The marks grew from 28 to 34 px to fit.
+- **Why:** asked for in chat on 22 Dec: Christmas loading animations for the AI's stages, so the wait feels interactive. "Five small loaders" picked from a two-option mockup.
+- **Problem it solves:** the same spinner on every round said nothing about what the AI was doing.
+- **Why this way:** the other option, a tree that fills with decorations, needed about 220 px that the two discs already use. The mockup used a red highlight; it's built in ink, because the accent means "you" and black is the AI. They aren't pixel sprites, because a sprite never animates and carries no meaning, and these show state.
+- **Trade-offs:** about 45 lines of component and 18 of styles. The loader now moves for the whole time a round is on stage, so it no longer tells "waiting on the AI" apart from "playing the lines". A fifth drawing (a present, for writing next steps) is built and unused, since no round does only that. `FESTIVE = false` brings the spinner back.
+- **Risks to watch:** at 24 px the two baubles may read as two dots from the back of a room.
+- **Verified:** in fake mode in the built-in browser: the bauble, snowball and swing rounds seen moving in turn, the tick on a finished round, no console errors. Types, lint and tests pass. Not checked: the snowflake on the start button, reduced motion, 375 px wide, a production build.
+- **Status:** built on branch `ui-xmas-thinking-loaders`, not committed.
+
+## 2026-12-22 · The Hearing Is Played Out by Two Discs, One Line at a Time
+- **From → to:** a three-line checklist that ticks while the rounds run, with the board already on screen → the logo's two discs face each other and speak one at a time (a quote each, a reply each, then the AI's chip landing beside yours on one criterion), and the board appears when the last line has been said. A "Skip to the board" button shows once the answers are in.
+- **Why:** asked for in chat on 22 Dec: make the build striking and practical, with each project as a character. Option A ("one voice at a time") picked from a two-option mockup.
+- **Problem it solves:** the hearing was the flattest moment of the demo, a wait with a spinner, and the two advocates were only two cards of text.
+- **Why this way:** a battle between the two characters was proposed and turned down: a fight needs a winner, which breaks "no grades, no overall winner" and turns the story from the student's judgement into the AI picking a champion. Option B (both sides' lines stack side by side and stay) lost to A on the day because A reads better from the back of a room. Two earlier ideas, rows that rise where voices split and a chip that opens its quote, were mocked up and not built.
+- **Trade-offs:** the hearing takes 11.5 s from the button to the board in stage mode (measured once in the browser), up from about 4.5 s, so about 7 s more of a two-minute demo; the skip button is the way back. Only the first criterion both advocates quoted is argued on stage, with one quote each; the cards under the board still show every quote. The board no longer sits under the rounds while they run. About 130 lines of component and 30 of styles.
+- **Risks to watch:** two seconds is short for a long quote or reply on a projector; if the audience can't read it, raise `LINE` in `components/Rounds.tsx`. A live run returns rounds more slowly, and the stage then waits on a line until the next round is back.
+- **Verified:** in fake mode in the built-in browser: the full path from four picks through "Hear both sides" to the board, the resume path after a reload, the skip button, and 375 px wide with no sideways scroll. Types, lint, tests and build pass. Not checked: a live run, a screen reader, reduced motion by hand, the projector.
+- **Status:** built on branch `ui-3d-studio`, not committed. Flat discs only; the 3D orbs in `components/Orbs3D.tsx` are still unused.
+
 ## 2026-12-22 · Modular Multi-Agent Engine on `@openai/agents` with Judge Cross-Examination
 - **From → to:** monolithic `lib/pipeline.ts` with raw `completeJson` calls, blind retries, whole-round fallback, and a Judge lacking the brief → modular `lib/agents/` (`runner`, `criteria`, `advocate`, `rebuttal`, `judge`) powered by `@openai/agents` + Zod strict `outputType` + `OutputGuardrail`, with `lib/pipeline.ts` kept as a thin 4-function facade.
 - **Why:** decided in chat on 22 Dec to align with the Codex Community Hackathon, make the agent layer independently maintainable, and fix five concrete reliability gaps before running live AI.
@@ -24,7 +134,7 @@ Newest first. One entry per change that alters behaviour, the interface, data or
 - **Trade-offs:** script and screen now agree, and all four mechanisms are shown (judge first, checked quotes, order swap, blind professor). In return the pitch no longer says "built for people like you" to a room of judges, and the operator has 11 presses in two minutes, where the draft would have needed about 7 (all four picks are required before the AI runs). Way back: cut the professor beat, which removes 3 presses and about 20 s.
 - **Risks to watch:** if the event's criteria favour tools for judges or organisers, revisit this; the criteria weren't available when it was decided. "You learn to judge by judging" is said on stage as a premise, with no evidence behind it yet.
 - **Verified:** every number and quote in the script was read against `lib/sample.ts` and `lib/sample-hearing.ts`, and every button name against the page code, including the working-tree change that makes the professor optional. The end-of-demo board table was worked out from the sample picks by hand. Not done: any run in the browser, any timing against a clock, any rehearsal, the projector.
-- **Status:** written, not committed. Not yet agreed with the teammate, not rehearsed.
+- **Status:** merged in PR #2 (`e98b0a9`). Not yet agreed with the teammate, not rehearsed.
 
 ## 2026-12-22 · The Professor Is an Extra, Not a Step
 - **From → to:** five steps with a numbered Professor step, reached by the only button on step 3, under the tagline "A professor has the last word" → four steps (Files, Your call, Both sides, Next steps). "Ask a professor" is a quiet button at the bottom left from step 3 on. It raises the phone beside the window without leaving the step, and "See next steps" is the main button. The tagline is now "A professor can weigh in." The thesis in `AGENTS.md` says the comparison is complete without a professor.
@@ -125,7 +235,6 @@ Newest first. One entry per change that alters behaviour, the interface, data or
 - **Risks to watch:** long-lived branches drifting apart (this repo has all its styling in one `app/globals.css`). If a PR breaks `main`, add a CI check that runs the tests and require it.
 - **Verified:** the ruleset reads back as active on `main` through the GitHub API, with zero bypass actors. Not tested: an actual rejected push.
 - **Status:** live on GitHub (ruleset `30188431`). This log entry was committed in `58b821c`.
->>>>>>> origin/main
 
 ## 2026-12-22 · A Hand-Written Sample Case for the Demo, No Deploy Today
 - **From → to:** fake mode built thin answers for every case, and the plan was to deploy with live AI → the sample case now gets a hearing written by hand, `npm run stage` holds each round for 1.5 s, and the demo runs from a laptop. The Netlify deploy and the live AI run are both put off.

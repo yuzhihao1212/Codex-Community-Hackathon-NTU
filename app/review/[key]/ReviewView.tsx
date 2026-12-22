@@ -1,11 +1,11 @@
 "use client";
 
 // The professor's page, built for a phone. They read, answer, and only then see the student's and the AI's view.
-import { PencilLine } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/components/api";
 import { Board, Detail, aiToken } from "@/components/Board";
+import { DemoFill } from "@/components/DemoFill";
 import type { Token } from "@/components/Board";
 import { Shell } from "@/components/Shell";
 import type { Criterion, Hearing, Pick, Project, Review, Side } from "@/lib/types.ts";
@@ -14,6 +14,14 @@ type Answer = { name: string; field: string; feedbackA: string; feedbackB: strin
 type View = { brief: string; criteria: Criterion[]; projects: Record<Side, Project> } & (
   | { answered: false; sampleAnswer?: Answer & { picks: Record<string, Pick> } }
   | { answered: true; review: Review; studentPicks: Record<string, Pick> | null; hearing: Hearing });
+
+/** What the demo F writes on a case that isn't the sample one. */
+const DEMO_ANSWER: Answer = {
+  name: "Demo reviewer",
+  field: "Demo answer, not a real review",
+  feedbackA: "This is a demo answer. A real reviewer would name one thing this project did well and one thing to do next.",
+  feedbackB: "This is a demo answer. A real reviewer would name one thing this project did well and one thing to do next.",
+};
 
 export function ReviewView({ reviewKey, answeredAs }: { reviewKey: string; answeredAs?: string }) {
   const router = useRouter();
@@ -58,8 +66,9 @@ export function ReviewView({ reviewKey, answeredAs }: { reviewKey: string; answe
 
   if (view.answered) {
     const tokens: Token[] = [
-      { id: "you", label: "You", name: "Your answer", kind: "you", picks: view.review.picks },
-      ...(view.studentPicks ? [{ id: "student", label: "St", name: "The student's call", kind: "prof" as const, picks: view.studentPicks }] : []),
+      // Same colours as the student's board, since both can be on one screen: the outline is the professor, lilac is the student.
+      { id: "you", label: "You", name: "Your answer", kind: "prof", picks: view.review.picks },
+      ...(view.studentPicks ? [{ id: "student", label: "St", name: "The student's call", kind: "you" as const, picks: view.studentPicks }] : []),
       ...aiToken(view.hearing),
     ];
     const selected = view.criteria.find((x) => x.id === chosen) ?? view.criteria[0];
@@ -91,14 +100,21 @@ export function ReviewView({ reviewKey, answeredAs }: { reviewKey: string; answe
   const choices: [Pick, string][] = [["a", view.projects.a.title], ["even", "Too close"], ["b", view.projects.b.title]];
 
   return (
-    <Shell narrow end={sample && (
-      <button type="button" className="btn line dash" onClick={() => {
-        const { picks: samplePicks, ...rest } = sample;
-        setPicks(samplePicks);
-        setForm(rest);
+    <Shell narrow end={(
+      // The sample case has a hand-written answer. Any other case gets a plain one that says it's a demo.
+      <DemoFill always={Boolean(sample)} onFill={() => {
+        const { picks: demoPicks, ...rest } = sample ?? {
+          ...DEMO_ANSWER, picks: Object.fromEntries(view.criteria.map((x) => [x.id, "even" as Pick])),
+        };
+        setPicks((now) => ({ ...demoPicks, ...now }));
+        setForm((now) => ({
+          name: now.name.trim() ? now.name : rest.name, field: now.field.trim() ? now.field : rest.field,
+          feedbackA: now.feedbackA.trim() ? now.feedbackA : rest.feedbackA,
+          feedbackB: now.feedbackB.trim() ? now.feedbackB : rest.feedbackB,
+        }));
         setMissing([]);
         requestAnimationFrame(() => sendButton.current?.scrollIntoView({ block: "center", behavior: "smooth" }));
-      }}><PencilLine size={16} aria-hidden />Fill a sample answer</button>
+      }} />
     )}>
       <p className="soft">A student is asking</p>
       <h1>Which of these two is stronger?</h1>
