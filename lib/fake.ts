@@ -1,6 +1,6 @@
 // Fake mode: canned answers built from the input itself, so it works for any brief and any two
 // projects, costs nothing and is the same every time. Also the fallback when live output fails its checks.
-import type { AdvocateCase, Case, Criterion, Pick, Rebuttal, Side, Source, Verdict } from "./types.ts";
+import type { AdvocateCase, Case, Criterion, FollowUpResult, FollowUpSide, Pick, Rebuttal, Side, Source, Verdict } from "./types.ts";
 
 const other = (side: Side): Side => (side === "a" ? "b" : "a");
 
@@ -89,4 +89,42 @@ export function fakeVerdicts(c: Case, source: Source = "fake"): Verdict[] {
       source,
     };
   });
+}
+
+/** Deterministic offline follow-up answer built from matching project sentences. */
+export function fakeFollowUp(c: Case, criterion: Criterion, question: string, source: Source = "fake"): FollowUpResult {
+  const qWords = `${question} ${criterion.name}`.toLowerCase().match(/[a-z]{4,}/g) ?? [];
+  const answerSide = (side: Side): FollowUpSide => {
+    const project = c.projects[side];
+    const pool = sentences(project.text);
+    const ranked = [...pool].sort((x, y) => hits(y, qWords) - hits(x, qWords));
+    const best = ranked[0];
+    const matched = best && hits(best, qWords) > 0;
+    return {
+      side,
+      answer: matched
+        ? `On that question, ${project.title} points directly to what it recorded in the text.`
+        : `${project.title} does not directly address this specific question in its write-up.`,
+      quotes: matched && best ? [best] : [],
+      droppedQuotes: 0,
+      source,
+    };
+  };
+  const a = answerSide("a");
+  const b = answerSide("b");
+  const judgeNote =
+    a.quotes.length && b.quotes.length
+      ? `Both ${c.projects.a.title} and ${c.projects.b.title} touch on this point; compare the quoted evidence above to see which answers your question more directly.`
+      : a.quotes.length
+        ? `${c.projects.a.title} gives text addressing your question, while ${c.projects.b.title} leaves this point unaddressed.`
+        : b.quotes.length
+          ? `${c.projects.b.title} gives text addressing your question, while ${c.projects.a.title} leaves this point unaddressed.`
+          : `Neither ${c.projects.a.title} nor ${c.projects.b.title} directly answers this question in the submitted text.`;
+  return {
+    criterionId: criterion.id,
+    question,
+    advocates: { a, b },
+    judgeNote,
+    source,
+  };
 }

@@ -3,6 +3,7 @@
 // The board: one row per criterion, one column per answer. Each voice puts a token where it stands,
 // so agreement and disagreement show as tokens sitting together or apart.
 import dynamic from "next/dynamic";
+import { AskAdvocates } from "@/components/AskAdvocates";
 import { Sprite } from "@/components/Festive";
 import { use3D } from "@/components/three/use3d";
 import type { Criterion, Hearing, Pick, Project, Side } from "@/lib/types.ts";
@@ -118,10 +119,12 @@ function FlatBoard({ criteria, projects, tokens, selected, onSelect, onPick, mis
 const SOURCE = { ai: "AI", fake: "Sample answer", fallback: "Saved answer" } as const;
 
 /** What was said about one criterion: each advocate's quotes and claim, then the AI's call. */
-export function Detail({ criterion, projects, hearing, mine, festive }: {
+export function Detail({ criterion, projects, hearing, mine, festive, caseId }: {
   criterion: Criterion; projects: Record<Side, Project>; hearing: Hearing; mine: Side | null;
   /** Stands a snowman on each advocate's card, facing the other. Decoration only. */
   festive?: boolean;
+  /** When set (student view after verdicts), enables interactive cross-examination of both advocates. */
+  caseId?: string;
 }) {
   const { advocates, verdicts } = hearing;
   if (!advocates) return null; // still reading: say nothing yet
@@ -129,6 +132,7 @@ export function Detail({ criterion, projects, hearing, mine, festive }: {
 
   const side = (s: Side) => {
     const point = advocates[s].points.find((p) => p.criterionId === criterion.id);
+    const dropped = advocates[s].droppedQuotes;
     return (
       <div className="card" key={s}>
         {festive && <Sprite name="snowman" px={3} tone={s === "a" ? "lilac" : "ink"} className={`advocate ${s}`} />}
@@ -143,6 +147,11 @@ export function Detail({ criterion, projects, hearing, mine, festive }: {
             <p className="small">{point.claim}</p>
           </>
         ) : <p className="small soft">Its advocate found nothing in the project to quote here.</p>}
+        {dropped > 0 && (
+          <p className="small soft" style={{ marginTop: 8 }}>
+            Code removed {dropped} unverified {dropped === 1 ? "quote" : "quotes"}.
+          </p>
+        )}
       </div>
     );
   };
@@ -156,12 +165,18 @@ export function Detail({ criterion, projects, hearing, mine, festive }: {
           <span className="tok ai" title={SOURCE[verdict.source]}>AI</span>
           <div>
             <p>{verdict.reason}</p>
+            {verdict.crossExamined && verdict.followUpQuestion && (
+              <p className="small soft" style={{ marginTop: 6 }}>
+                Swapped passes split, so the judge asked both advocates: “{verdict.followUpQuestion}”
+              </p>
+            )}
             {mine
               ? next(mine, mine === "a" ? verdict.nextStepA : verdict.nextStepB)
               : [next("a", verdict.nextStepA), next("b", verdict.nextStepB)]}
           </div>
         </div>
       )}
+      {caseId && verdict && <AskAdvocates caseId={caseId} criterion={criterion} projects={projects} />}
     </section>
   );
 }

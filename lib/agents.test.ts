@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
-import { createCase, runStep, savePicks } from "./cases.ts";
+import { HttpError, askFollowUp, createCase, runStep, savePicks } from "./cases.ts";
+import { quoteIsIn } from "./checks.ts";
 import { SAMPLE_A, SAMPLE_B, SAMPLE_BRIEF } from "./sample.ts";
 import type { Case, Pick } from "./types.ts";
 
@@ -333,4 +334,96 @@ test("role-based model routing: LLM_JUDGE_MODEL overrides model only for Judge c
   assert.deepEqual(seenModels.get("advocate"), ["fast-advocate-model", "fast-advocate-model"]);
   assert.deepEqual(seenModels.get("rebuttal"), ["fast-advocate-model", "fast-advocate-model"]);
   assert.deepEqual(seenModels.get("judge"), ["strong-judge-model", "strong-judge-model"]);
+});
+
+test("interactive cross-examination enforces student-first gate, input validation, and fake mode quote grounding", async () => {
+  const status = (code: number) => (e: unknown) => e instanceof HttpError && e.status === code;
+  let c = await createCase(input);
+
+  // Blocked before student picks and before verdicts finish.
+  await assert.rejects(
+    askFollowUp(c.id, { criterionId: "C1", question: "Who interviewed real stall owners?" }),
+    status(409),
+  );
+  c = await savePicks(c.id, { picks: allPicks(c, "a") });
+  await assert.rejects(
+    askFollowUp(c.id, { criterionId: "C1", question: "Who interviewed real stall owners?" }),
+    status(409),
+  );
+
+  for (const step of ["advocates", "rebuttals", "verdicts"]) c = await runStep(c.id, step);
+
+  // Input validation checks.
+  await assert.rejects(askFollowUp(c.id, { criterionId: "C99", question: "Valid question here?" }), status(400));
+  await assert.rejects(askFollowUp(c.id, { criterionId: "C1", question: "hi?" }), status(400));
+  await assert.rejects(
+    askFollowUp(c.id, { criterionId: "C1", question: "Check https://evil.example for proof" }),
+    status(400),
+  );
+
+  const res = await askFollowUp(c.id, {
+    criterionId: "C3",
+    question: "Did either team test with real users during live usage?",
+  });
+  assert.equal(res.source, "fake");
+  assert.equal(res.criterionId, "C3");
+  for (const side of ["a", "b"] as const) {
+    for (const q of res.advocates[side].quotes) {
+      assert.ok(quoteIsIn(q, c.projects[side].text), q);
+    }
+  }
+});
+
+test("live interactive cross-examination strips invented quotes and repairs guardrail-violating judge notes", async () => {
+  // Run initial hearing in fake mode so we isolate the live follow-up call path.
+  let c = await createCase(input);
+  c = await savePicks(c.id, { picks: allPicks(c, "a") });
+  for (const step of ["advocates", "rebuttals", "verdicts"]) c = await runStep(c.id, step);
+
+  enableLive();
+  process.env.LLM_MODEL = "fast-model";
+  process.env.LLM_JUDGE_MODEL = "strong-judge";
+  let sawJudgeRepair = false;
+  const judgeModels: string[] = [];
+
+  globalThis.fetch = (async (_url: unknown, init?: { body?: string }) => {
+    const body = JSON.parse(init?.body ?? "{}");
+    const system: string = body.messages[0].content;
+    const user = JSON.parse(body.messages[1].content);
+
+    if (system.includes("asked follow-up questions on close criteria")) {
+      const real = user.your_project.text.split(". ")[0];
+      return jsonResponse({
+        answers: user.questions.map((q: { criterion_id: string }) => ({
+          criterion_id: q.criterion_id,
+          answer: `${user.your_project.title} points directly to its submitted text.`,
+          quotes: [real, "This fabricated quote never appeared anywhere in the writeup"],
+        })),
+      });
+    }
+    if (system.includes("A student just asked both advocates a follow-up question")) {
+      judgeModels.push(body.model);
+      if (Array.isArray(user.repair_feedback)) sawJudgeRepair = true;
+      return jsonResponse({
+        note: user.repair_feedback
+          ? `${SAMPLE_A.title} explains its privacy reason for taps, while ${SAMPLE_B.title} cites its load-test decision records.`
+          : `${SAMPLE_A.title} deserves 90% and is the overall winner here.`,
+      });
+    }
+    throw new Error(`Unexpected prompt: ${system.slice(0, 60)}`);
+  }) as typeof fetch;
+
+  const res = await askFollowUp(c.id, {
+    criterionId: "C2",
+    question: "Why did QueueLess pick taps over cameras, and how does ShelfShare justify its design?",
+  });
+
+  assert.equal(res.source, "ai");
+  assert.equal(res.advocates.a.quotes.length, 1, "fabricated quote must be stripped");
+  assert.equal(res.advocates.a.droppedQuotes, 1);
+  assert.equal(res.advocates.b.quotes.length, 1);
+  assert.equal(res.advocates.b.droppedQuotes, 1);
+  assert.equal(sawJudgeRepair, true, "judge guardrail trip must trigger repair_feedback retry");
+  assert.deepEqual(judgeModels, ["strong-judge", "strong-judge"]);
+  assert.match(res.judgeNote, /privacy reason/);
 });

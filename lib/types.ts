@@ -68,6 +68,23 @@ export interface Hearing {
   verdicts?: Verdict[];
 }
 
+export interface FollowUpSide {
+  side: Side;
+  answer: string;
+  /** Only quotes found word for word in this side's project text survive. */
+  quotes: string[];
+  droppedQuotes: number;
+  source: Source;
+}
+
+export interface FollowUpResult {
+  criterionId: string;
+  question: string;
+  advocates: Record<Side, FollowUpSide>;
+  judgeNote: string;
+  source: Source;
+}
+
 export interface Review {
   id: string;
   name: string;

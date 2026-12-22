@@ -235,7 +235,7 @@ export function CaseView({ id }: { id: string }) {
         <>
           <Board key="board" criteria={c.criteria} projects={c.projects} tokens={tokens}
             selected={advocates ? selected.id : undefined} onSelect={advocates ? setChosen : undefined} />
-          <Detail criterion={selected} projects={c.projects} hearing={c.hearing} mine={c.mine} festive={at === 3} />
+          <Detail criterion={selected} projects={c.projects} hearing={c.hearing} mine={c.mine} festive={at === 3} caseId={done ? c.id : undefined} />
           {rebuttals && (
             <details className="read" style={{ marginTop: 24 }}>
               <summary>How each advocate answered the other</summary>

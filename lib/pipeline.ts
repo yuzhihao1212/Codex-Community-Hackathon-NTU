@@ -2,13 +2,14 @@
 // live multi-agent execution to the @openai/agents modules under lib/agents/.
 import { runAdvocateAgent } from "./agents/advocate.ts";
 import { runCriteriaAgent } from "./agents/criteria.ts";
+import { runStudentFollowUpAgent } from "./agents/followup.ts";
 import { runJudgeAgent } from "./agents/judge.ts";
 import { runRebuttalAgent } from "./agents/rebuttal.ts";
 import { fakeMode } from "./config.ts";
-import { fakeAdvocate, fakeCriteria, fakeRebuttal, fakeVerdicts } from "./fake.ts";
+import { fakeAdvocate, fakeCriteria, fakeFollowUp, fakeRebuttal, fakeVerdicts } from "./fake.ts";
 import { assertFakeAllowed } from "./llm.ts";
 import { SAMPLE_ADVOCATES, SAMPLE_REBUTTALS, SAMPLE_VERDICTS, isSampleCase } from "./sample-hearing.ts";
-import type { AdvocateCase, Case, Criterion, Rebuttal, Side, Source, Verdict } from "./types.ts";
+import type { AdvocateCase, Case, Criterion, FollowUpResult, Rebuttal, Side, Source, Verdict } from "./types.ts";
 
 const SIDES: Side[] = ["a", "b"];
 
@@ -56,4 +57,16 @@ export async function runVerdicts(c: Case): Promise<Verdict[]> {
     return isSampleCase(c) ? structuredClone(SAMPLE_VERDICTS) : fakeVerdicts(c);
   }
   return runJudgeAgent(c);
+}
+
+export async function runFollowUp(c: Case, criterionId: string, question: string): Promise<FollowUpResult> {
+  if (!c.studentPicks || !c.hearing.verdicts) throw new Error("initial hearing must finish first");
+  const criterion = c.criteria.find((x) => x.id === criterionId);
+  if (!criterion) throw new Error("unknown criterion");
+  if (fakeMode()) {
+    assertFakeAllowed();
+    await stagePause();
+    return fakeFollowUp(c, criterion, question, "fake");
+  }
+  return runStudentFollowUpAgent(c, criterion, question);
 }

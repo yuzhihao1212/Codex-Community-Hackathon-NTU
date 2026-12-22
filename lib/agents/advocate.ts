@@ -101,11 +101,12 @@ export interface FollowUpResponse {
   criterionId: string;
   answer: string;
   quotes: string[];
+  droppedQuotes: number;
 }
 
 /**
- * Used during Judge Adaptive Cross-Examination: each advocate answers targeted follow-up questions
- * on disputed criteria, with every quote verified word for word against its project text.
+ * Used during Judge Adaptive Cross-Examination and Student Follow-Up: each advocate answers
+ * targeted questions on specific criteria, with every quote verified word for word against its project.
  */
 export async function runAdvocateFollowUp(
   c: Case,
@@ -122,7 +123,7 @@ export async function runAdvocateFollowUp(
     input: prompt.user,
     outputType: FollowUpOutputSchema,
     temperature: 0.25,
-    maxAttempts: 1,
+    maxAttempts: 2,
     parse(raw) {
       const out: FollowUpResponse[] = [];
       for (const item of raw.answers) {
@@ -130,12 +131,9 @@ export async function runAdvocateFollowUp(
         const answer = item.answer.trim();
         if (!ids.has(criterionId) || out.some((x) => x.criterionId === criterionId)) continue;
         if (unsafeText(answer, LIMITS.claimChars) || statesAGrade(answer)) continue;
-        const quotes = item.quotes
-          .map((q) => q.trim())
-          .filter(Boolean)
-          .slice(0, 2)
-          .filter((q) => quoteIsIn(q, project.text));
-        out.push({ criterionId, answer, quotes });
+        const given = item.quotes.map((q) => q.trim()).filter(Boolean).slice(0, 2);
+        const quotes = given.filter((q) => quoteIsIn(q, project.text));
+        out.push({ criterionId, answer, quotes, droppedQuotes: given.length - quotes.length });
       }
       return out.length ? { ok: true, value: out } : { ok: false, issues: ["Provide plain-text answers for the requested criteria."] };
     },
