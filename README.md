@@ -51,7 +51,7 @@ npm run demo
 npm run stage
 ```
 
-This is the dev server in fake mode with each round held for 1.5 s, so an audience can see the three rounds happen. Press **Try the sample**, then **Compare projects**. The sample case has a hand-written hearing (`lib/sample-hearing.ts`), so it reads like a real comparison with no AI call, no key and no network. For the professor's part, open the professor's link in a second window beside the first.
+This is the dev server in fake mode with each round held for 1.5 s, so an audience can see the three rounds happen. Press **Try the sample**, then **Compare projects**. The sample case has a hand-written hearing (`lib/sample-hearing.ts`), so it reads like a real comparison with no AI call, no key and no network. Go through the steps with the button at the bottom right. On step 4 the professor's phone appears beside the board: press **Fill a sample answer** in it, then **Send feedback**, and the professor's tokens land on the board. Use a window at least 1100 px wide, or the phone is hidden.
 
 The screen labels these as sample answers. Say so if a judge asks: the pipeline for live AI is built and tested against a stand-in model, and hasn't yet run against a real one.
 
@@ -97,13 +97,15 @@ Things to know before the demo:
 
 | Page | Who | What it does |
 |---|---|---|
-| `/` | Student | Paste or load the brief and two projects, say which is yours |
-| `/case/:id` | Student | Judge each criterion, hear both sides, send the link or QR code to a professor |
+| `/` | Student | Step 1: fill three circles with your project, the brief and the other project |
+| `/case/:id` | Student | Steps 2 to 5: judge each criterion, hear both sides, ask a professor, see what to do next |
 | `/review/:key` | Professor | Read both projects, pick and write feedback, then see the student's and the AI's view |
 
-The layout is a spread: one project on each side, the criteria down the middle. Arrows in the middle show which way you, the AI and each professor point. A row opens by default when those voices disagree.
+Everything sits on one board: a row per criterion and a column for each answer. You, the AI and each professor put a token where you stand, so agreement shows as tokens sitting together. Press a criterion to read what each advocate quoted.
 
-White, black and one highlight colour, set in `app/globals.css`. The highlight only ever sits behind words quoted from a project, and those words are the only serif on the page.
+On step 4 the professor's page runs in a phone frame beside the board. When they send their answer, their tokens land on the board within about two seconds. A QR code and link under the board send the same page to a real phone.
+
+The look is one ink, one accent and soft greys, set in `app/globals.css`. Change `--accent` and `--accent-wash` there to recolour the whole app.
 
 ## What's Not Built Yet
 

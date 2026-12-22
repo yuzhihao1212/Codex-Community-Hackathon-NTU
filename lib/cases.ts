@@ -2,6 +2,7 @@
 import { randomUUID } from "node:crypto";
 import { LIMITS } from "./config.ts";
 import { extractCriteria, runAdvocates, runRebuttals, runVerdicts } from "./pipeline.ts";
+import { SAMPLE_REVIEW, isSampleCase } from "./sample-hearing.ts";
 import { getStore } from "./store.ts";
 import type { Case, Pick, Project, Review, Side, Step } from "./types.ts";
 
@@ -92,7 +93,8 @@ export async function reviewerView(reviewKey: string, reviewId?: string) {
   const c = await load(id);
   const base = { brief: c.brief, criteria: c.criteria, projects: c.projects };
   const mine = reviewId ? c.reviews.find((r) => r.id === reviewId) : undefined;
-  if (!mine) return { ...base, answered: false as const };
+  // The sample case offers a hand-written answer to fill in. It says nothing about the student's or the AI's view.
+  if (!mine) return { ...base, answered: false as const, sampleAnswer: isSampleCase(c) ? SAMPLE_REVIEW : undefined };
   return { ...base, answered: true as const, review: mine, studentPicks: c.studentPicks, hearing: c.hearing };
 }
 

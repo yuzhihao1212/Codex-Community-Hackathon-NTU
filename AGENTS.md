@@ -22,15 +22,18 @@ Check every screen, prompt and label against these before calling it done.
 
 ## Design Rules
 
-- Three colours only: white, black and one highlight colour, set once as CSS variables in `app/globals.css`. No greys, no second accent, no gradients or shadows. Show hierarchy with size, weight and 1 px black lines.
-- The highlight colour has one meaning: words quoted from a project. Never use it on buttons, headings or decoration.
-- Serif is for a student's own words (the project text and quotes from it). Everything else is sans.
-- Buttons are pills; fields and notes are square.
-- Arrows mean left project and right project, so on narrow screens, where the projects stack, show the project's name instead (`PickMark` does this).
+- One ink, one accent and soft greys, set once as CSS variables in `app/globals.css`: `--ink`, `--soft`, `--line`, `--wash`, `--stage`, `--accent`, `--accent-wash`. No second accent, no gradients, no shadows.
+- The accent means "you": your tokens, your project's dot, the step you're on, the answer you pressed. Its pale wash sits behind words quoted from a project. Black is the AI and the other project. An outlined token is a professor.
+- One typeface, the system stack that starts with Avenir Next. No web fonts, so the page looks right with no network.
+- One job per screen, in five steps: Files, Your call, Both sides, Professor, Next steps. The stepper in `Shell` shows where you are.
+- Agreement is shown by position: tokens on the board sit together or apart. Don't add a sentence that says who agreed with whom.
+- Rounded cards (16 px), rounded buttons (12 px), round tokens and drop circles.
+- Motion answers an action: a token pops in when a voice answers, the phone rises when you ask a professor. Nothing moves by itself. `prefers-reduced-motion` turns it all off.
 - Icons come from one outline set (Lucide). Never use emoji as icons.
+- Christmas pixel art lives in `components/Festive.tsx` and is the one place other colours are allowed. It's decoration only (`aria-hidden`, no meaning), each step gets one detail of its own (don't repeat a sprite across a screen), each sprite sits on the thing it decorates, and it's never rotated or scaled by a fraction. Nothing moves. Set `FESTIVE` to `false` to remove all of it.
 - Let the layout explain itself. Don't add helper text that repeats what a control already shows.
 - Sentence case for labels and buttons. Buttons say what happens: "Compare projects", not "Submit".
-- Works by keyboard, shows focus, and fits 375 px wide.
+- Works by keyboard, shows focus, and fits 375 px wide. The professor's page is built for a phone first.
 
 ## Code Rules
 
@@ -49,8 +52,10 @@ Check every screen, prompt and label against these before calling it done.
 
 ## Where the Screens Live
 
-- `components/Spread.tsx`: `Judge` (both projects in full, picks down the spine) and `Board` (quotes, arrows, next steps). Both the student's and the professor's pages use them.
-- `app/page.tsx`: the start form. `app/case/[id]/CaseView.tsx`: the student's page. `app/review/[key]/ReviewView.tsx`: the professor's page.
+- `components/Shell.tsx`: the window, the wordmark, the five-step stepper, and the slot beside the window for the phone.
+- `components/Board.tsx`: `Board` (one row per criterion, one column per answer, a token per voice) and `Detail` (both advocates' quotes and the AI's call for one criterion). The student's and the professor's pages both use them.
+- `app/page.tsx`: step 1, the three drop circles. `app/case/[id]/CaseView.tsx`: steps 2 to 5. `app/review/[key]/ReviewView.tsx`: the professor's page.
+- On step 4 the professor's real page runs in a phone frame beside the board (an `iframe` of `/review/:key`), so one screen shows both people.
 - All styling is in `app/globals.css`. There are no CSS modules and no Tailwind.
 
 ## Good Next Tasks

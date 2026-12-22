@@ -2,6 +2,56 @@
 
 Newest first. One entry per change that alters behaviour, the interface, data or the process.
 
+## 2026-12-22 · The PR Check Must Pass Before a Merge
+- **From → to:** the "Lint, types, tests and build" check only reported on a PR → the `main` ruleset now requires it, from GitHub Actions only. A PR with a red or missing check can't merge, for anyone.
+- **Why:** decided in chat on 22 Dec, once the first run on PR #1 was green. Follows "Every Pull Request Runs Lint, Types, Tests and a Build" below.
+- **Problem it solves:** an advisory check is easy to merge past at 3 am.
+- **Why this way:** "branches must be up to date" was left off. It would catch two green PRs that break `main` together, but every merge would then force a re-sync and a re-run on each other open PR, which is slow for three people on one day. An owner bypass was left out, as with the PR rule.
+- **Trade-offs:** each merge now waits for the run (43 s on the first one, one sample; GitHub bills it as 1 minute). If Actions is down or the workflow breaks, nothing merges until the rule is edited. A green check can still be stale against a newer `main`. Way back: remove the status-check rule under Settings → Rules, which the repo owner can do in seconds.
+- **Risks to watch:** PR #1 must merge first. Until the workflow is on `main`, any other PR never gets the check and stays blocked. Renaming the job in `checks.yml` breaks the match with the ruleset; change both together.
+- **Verified:** the ruleset reads back with both rules and zero bypass actors; PR #1 shows the check as passed and its merge state as clean. Not tested: a red check actually blocking a merge.
+- **Status:** live on GitHub (ruleset `30188431`). This log entry is not committed.
+
+## 2026-12-22 · Every Pull Request Runs Lint, Types, Tests and a Build
+- **From → to:** nothing ran on a PR → `.github/workflows/checks.yml` runs `npm ci`, lint, the type check, the tests and a production build on every pull request, on Node 22. The check reports on the PR but does not block the merge yet.
+- **Why:** decided in chat on 22 Dec, as the follow-up to "Every Change to Main Goes Through a Pull Request" below, which left a gap: with no approval and no CI, a broken change could still merge.
+- **Problem it solves:** a PR with a failing test, a type error or a broken build could merge without anyone seeing it. GitHub runs the check on the PR as it would look merged into `main` at the time of its last push.
+- **Why this way:** tests alone would miss type errors and a broken build, and all four steps take about 7 s on a laptop. One job, so there is one name to require later. Node 22 was chosen over the laptop's Node 26 because `netlify.toml` builds on 22. Requiring the check from the start was left out: nobody can bypass the ruleset, so an unproven check that fails for its own reasons would lock `main`.
+- **Trade-offs:** each push to a PR spends GitHub Actions minutes on a private repo (expected 1 to 2 minutes a run, not measured). One more file to maintain, and the action versions (`checkout@v7`, `setup-node@v7`) will age. Until it is required, a red check is only a warning. Way back: delete the workflow file.
+- **Risks to watch:** a green check goes stale when `main` moves after the PR's last push, so two PRs that each pass can still break `main` together; requiring branches to be up to date closes that, at the cost of a re-sync before each merge. The tests run TypeScript directly under `node`, which Node 22 only does without a flag from 22.18 on. If the first run fails for that reason, move CI and Netlify to Node 24 together. Never set `FAKE_AI=false` or add a model key to this workflow.
+- **Verified:** on a laptop with Node 26, on the `ui-otherwise-style` working tree: the lock file is in sync, lint, types and the build pass, 28 tests pass. Both actions' inputs were read from their current releases. Not verified: any run on GitHub, anything on Node 22.
+- **Status:** committed `413156d` on branch `add-pr-checks`, open as PR #1, not merged. First run green on Node 22.24.0 in 43 s. Now required: see "The PR Check Must Pass Before a Merge" above.
+
+## 2026-12-22 · Christmas Pixel Art, a Different Detail on Each Step
+- **From → to:** no decoration → one hand-drawn pixel detail per step, each different: a Santa hat on the "Your project" circle with a tree and present at the foot of Files; two baubles hanging from the top of Your call; two snowmen standing on the advocates' cards and facing each other on Both sides, one in a lilac scarf and one in a black scarf to match the two projects; a bow on the professor's phone; a present on the "Worth borrowing" card on Next steps. All of it is in `components/Festive.tsx` behind one `FESTIVE` switch.
+- **Why:** asked for in chat on 22 Dec, three days before Christmas, for a light-hearted community hackathon. Option A (a sprite per step) was picked over B, with "more premium" art. The first build put a Santa hat on every "You" token, and that was turned down the same day as repetitive.
+- **Problem it solves:** none in the product. It's there to make an audience smile.
+- **Why this way:** option B added a twinkling string of lights on every step and falling snow, and lost: constant movement would pull eyes off the moment the tokens land. Hats on every token lost because the same sprite four times down a column reads as a stamp. "More premium" was read as ink outlines, a shaded side and a highlight on every sprite, drawn on a whole-pixel grid and never rotated, so edges stay sharp on a projector. Nothing was hung on the "Too close" column, so no answer is nudged.
+- **Trade-offs:** adds red, green and gold to a one-accent interface, on purpose and only in the sprites. About 150 lines to keep. The snowmen and baubles hide below 720 px wide. Way back: set `FESTIVE` to `false`.
+- **Risks to watch:** left on after the season it looks stale; switch it off in January. If a sprite ever covers a label or a control, move it.
+- **Verified:** seen in the browser at 1440 px on all five steps and on the phone frame, in fake mode. Types, lint, 28 tests and a production build pass. Not checked: a projector, a real phone.
+- **Status:** built on branch `ui-otherwise-style`, not committed.
+
+## 2026-12-22 · One Board with Tokens, in Five Steps, Professor on a Phone
+- **From → to:** a three-column spread in white, black and yellow, with arrows down the middle and a serif for students' words → five steps (Files, Your call, Both sides, Professor, Next steps) around one board where you, the AI and each professor place a token. The professor's page runs in a phone frame beside the board. Lilac accent, soft greys, one system typeface. The start page now treats the first project as the student's own, so the "Neither" choice is gone from the screen (the API still accepts it).
+- **Why:** decided in chat on 22 Dec. The first build "looks like a draft up prototype", and two restyles of it (a "marked up" highlighter look and a "line between" split look) were turned down because the branding itself was the problem. The ask was for something as easy to follow as OtherWise.
+- **Problem it solves:** an audience had to read arrows in a narrow middle column to see who agreed with whom, and the professor's part needed a second browser window on stage.
+- **Why this way:** "one criterion at a time" was mocked up beside this and lost: four reveals take about 40 s of an 80 s demo and never show the whole comparison at once. Keeping the yellow or using OtherWise's coral were offered; lilac was used so it isn't mistaken for OtherWise.
+- **Trade-offs:** the whole story fits one screen and the professor step needs no second window. In return, the advocates' text is one press away, the strict three-colour rule is gone (greys and a wash are back), and Avenir Next only exists on Apple devices, so other machines get a close fallback. The phone frame hides under 1100 px wide. A demo-only "Fill a sample answer" button appears on the professor's page for the sample case.
+- **Risks to watch:** the phone frame is an `iframe` of our own page, so a header that forbids framing would blank it on a host. A sample review is saved under the name "Dr Tan" with the field marked "sample reviewer"; never present it as a real person's view.
+- **Verified:** 28 tests, types, lint and a production build pass. Walked in the browser in fake mode at 1440 px: sample, four picks, three rounds, phone, sample answer sent, tokens landed, next steps. No sideways scroll at 375 px on the start and board screens. Not checked: a real phone, a projector, Windows or Android fonts, a screen reader. No live AI call was made.
+- **Status:** built on branch `ui-otherwise-style`, not committed.
+
+## 2026-12-22 · Every Change to Main Goes Through a Pull Request
+- **From → to:** anyone with write access could push straight to `main` → a GitHub ruleset ("Require a pull request on main") blocks direct pushes. Work goes on a branch and merges through a PR. No approval is needed and nobody can bypass it, the repo owner included.
+- **Why:** decided in chat on 22 Dec, as a second collaborator has write access and a third is invited.
+- **Problem it solves:** two people pushing to `main` within minutes of each other, where the second push is rejected or someone force-pushes over the first.
+- **Why this way:** one required approval would add a real review, but with three people at a hackathon a merge would wait on whoever is awake. Classic branch protection does the same job; a ruleset is the current GitHub feature and is one object to switch off. An owner bypass was left out on purpose, so the rule holds for everyone.
+- **Trade-offs:** every change costs a branch, a push and a PR, about a minute more than a direct push. It does not stop merge conflicts: two branches that edit the same lines still conflict, only now GitHub shows it on the PR before it reaches `main`. With no approval and no CI, a broken change can still merge. Way back: set the ruleset to disabled in Settings → Rules, or raise approvals to 1.
+- **Risks to watch:** long-lived branches drifting apart (this repo has all its styling in one `app/globals.css`). If a PR breaks `main`, add a CI check that runs the tests and require it.
+- **Verified:** the ruleset reads back as active on `main` through the GitHub API, with zero bypass actors. Not tested: an actual rejected push.
+- **Status:** live on GitHub (ruleset `30188431`). This log entry is not committed.
+
 ## 2026-12-22 · A Hand-Written Sample Case for the Demo, No Deploy Today
 - **From → to:** fake mode built thin answers for every case, and the plan was to deploy with live AI → the sample case now gets a hearing written by hand, `npm run stage` holds each round for 1.5 s, and the demo runs from a laptop. The Netlify deploy and the live AI run are both put off.
 - **Why:** decided in chat on 22 Dec. The pitch is two minutes (intro, demo, closing) for a prototype, so a hardcoded case is enough.
@@ -10,7 +60,7 @@ Newest first. One entry per change that alters behaviour, the interface, data or
 - **Trade-offs:** the demo shows writing by a person, not by the model, and only for one case; any other input still gets the thin generated answers. Nothing about the AI's quality is shown or known. Judges can't open it on their own phones.
 - **Risks to watch:** a judge asking "is that the AI?" The screen labels it "Sample answer"; answer plainly. If someone edits the sample texts, the hand-written hearing silently stops applying.
 - **Verified:** 27 tests pass, including that every hand-written quote is word for word in its project and that non-sample work still gets generated answers. Walked in the browser at stage pace: three rounds show in turn, three of four rows open on disagreement. Also fixed in passing: rows no longer say "found nothing to quote" while the advocates are still working.
-- **Status:** built, not committed. Not done: any live AI call, any deploy.
+- **Status:** committed `ba2bb60`. Not done: any live AI call, any deploy.
 
 ## 2026-12-22 · Cases on Netlify Blobs Once Deployed
 - **From → to:** cases only as local files → the same `Store` interface with a third option, Netlify Blobs, chosen by `STORE=blobs`. Each review is now its own record in every store, instead of a list inside the case.
@@ -20,7 +70,7 @@ Newest first. One entry per change that alters behaviour, the interface, data or
 - **Trade-offs:** no queries, no locking, no automatic expiry; data sits in Netlify's default US region. Loading a case costs one read plus one list plus one read per review, every 4 s while the student's page is open. The AI timeout dropped from 90 s to 25 s per call so two tries fit Netlify's 60 s function limit; slow models will fall back more often. Way back: raise `LLM_TIMEOUT_MS` when not on Netlify.
 - **Risks to watch:** reloading the student's page mid-round can run that round twice (2 extra AI calls). The 20-review cap and the daily call cap are both loose on Netlify. If reads get slow or costly, poll less often before reaching for a database.
 - **Verified:** 25 tests pass, 11 of them new: the same checks on all three stores, including reviews sent at the same moment and a stale save that must not wipe a review, with the real Blobs client against the package's local test server. Six reviews sent at once to the running app on the file store all landed. Build, types and lint pass. Not verified: anything on Netlify itself (never deployed), the 60 s limit (read in Netlify's docs, not measured), store detection without `STORE` set.
-- **Status:** built, not committed, not deployed.
+- **Status:** committed `ba2bb60`, not deployed.
 
 ## 2026-12-22 · The Spread Layout, in White, Black and Highlighter Yellow
 - **From → to:** the starter page → three screens built on one layout: a project on each side and the criteria down the middle, with arrows showing which way the student, the AI and each professor point.
@@ -30,7 +80,7 @@ Newest first. One entry per change that alters behaviour, the interface, data or
 - **Trade-offs:** dense on a phone, where the columns stack and arrows become project names. Yellow can only sit behind black text, so it can't be used for buttons or links. Rows where everyone agrees start closed, so their quotes take a click.
 - **Risks to watch:** long projects make the judging page a long scroll with the pick controls pinned beside it. If testers miss the "Hear both sides" button, move it.
 - **Verified:** walked start → judge → hearing → professor link → review → reveal in the browser in fake mode; the professor's arrows reached the student's page in about 4 s; no sideways scroll at 375 px; production build, type check, lint and 14 tests pass. Not checked: a screen reader, a real phone, a projector, live AI text lengths.
-- **Status:** built, not committed. Mockup shown in chat.
+- **Status:** committed `ba2bb60`. Mockup shown in chat.
 
 ## 2026-12-22 · Cases Stored as Local Files for Now
 - **From → to:** no storage → one JSON file per case in `.data/`, behind a three-method `Store` interface, with a memory store for tests.
@@ -39,14 +89,14 @@ Newest first. One entry per change that alters behaviour, the interface, data or
 - **Trade-offs:** works on one machine only, so a professor's phone can't reach a laptop's files without a tunnel or a hosted store. Swapping the store touches one file.
 - **Risks to watch:** serverless hosts don't keep local files. Pick a hosted store before deploying.
 - **Verified:** full flow over the dev server's API, including a review arriving on the student's case.
-- **Status:** built, not committed.
+- **Status:** committed `ba2bb60`.
 
 ## 2026-12-22 · Fake Mode Is the Default
 - **From → to:** no AI mode → every AI step answers from the input itself unless `FAKE_AI=false`.
 - **Why:** screens and tests shouldn't spend API credits. Team rule from earlier projects.
 - **Trade-offs:** fake arguments are plain and repetitive, so they don't show what the product feels like. Fake mode refuses to run in production, so a public demo needs a key.
 - **Verified:** tests cover the full flow in fake mode and the refusal in production.
-- **Status:** built, not committed.
+- **Status:** committed `ba2bb60`.
 
 ## 2026-12-22 · The Pipeline: Student First, Advocates, Order Swap, Blind Professor
 - **From → to:** an idea → six steps (see the README table).
@@ -56,7 +106,7 @@ Newest first. One entry per change that alters behaviour, the interface, data or
 - **Trade-offs:** the student spends about a minute judging before anything appears (estimate). The order swap costs one extra AI call, 7 in all. Advocates can only quote, so a strong project that is badly written up gets a weak case.
 - **Risks to watch:** if most calls come back "too close to call" on live AI, the comparison prompt needs work. If students skim past their own picks, step 2 isn't earning its minute.
 - **Verified:** 14 tests, all in fake mode or against a stand-in model. Assumed, not measured: argument quality and how often calls flip on live AI.
-- **Status:** built, not committed.
+- **Status:** committed `ba2bb60`.
 
 ## 2026-12-22 · One Next.js App
 - **From → to:** two reference projects on different stacks → one Next.js app with API routes, TypeScript and plain CSS.
@@ -64,4 +114,4 @@ Newest first. One entry per change that alters behaviour, the interface, data or
 - **Why this way:** a separate Python API and React app was the closest match to an earlier project but means two servers to run and deploy.
 - **Trade-offs:** agent code is rewritten in TypeScript instead of reused. Long AI steps are split into three short requests so no single request runs long.
 - **Verified:** dev server runs; type check and lint pass.
-- **Status:** built, not committed.
+- **Status:** committed `ba2bb60`.
