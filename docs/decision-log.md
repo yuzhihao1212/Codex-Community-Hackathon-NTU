@@ -2,6 +2,16 @@
 
 Newest first. One entry per change that alters behaviour, the interface, data or the process.
 
+## 2026-12-22 · Three Deck Recordings Redone, and a Recorder That Discards Bad Takes
+- **From → to:** the deck's four recordings were from 14:52 and the first still showed the three round loaders removed in `1f022e4` → `call`, `differ` and `prof` are re-recorded from the app as it is now (one loader, the logo taken apart); `next` stays the 14:52 recording. `record/rec.mjs` now throws a take away, leaving `clips/` alone, if the page raised an error or a clip to be kept ran over 23 s, and `node rec.mjs call differ` keeps only the named clips from a take. It also deletes its temporary browser profile after each run, because the project's lint read Chrome's own scripts in it as 61 to 77 errors of ours.
+- **Why:** ZhiHao asked in chat to re-record after the loader change.
+- **Problem it solves:** the pitch would have shown a loader the app no longer has. The guard came from this session: one take recorded a Next.js build error ("Module not found: @openai/agents", while `main`'s packages were installing) and overwrote the clip files; they were restored from the committed deck.
+- **Why this way:** `next` was recorded twice more and came out at 11 to 12 frames a second each time, because another session was rendering a video on the same machine. Its screens are the same in the old and new takes (start and end frames compared side by side), so the smooth old one is the better clip. Waiting for a quiet machine lost to getting the deck finished on demo day.
+- **Trade-offs:** the deck's recordings now come from two takes, 50 minutes apart. Each plays on its own slide, with the same sample case and picks, so nothing carries across. The guard's 23 s limit is a rule of thumb from four takes; a slower laptop may need it raised.
+- **Risks to watch:** any later change to the second look or the next-steps screen makes `next` stale; re-record it alone with `node rec.mjs next`. Recordings run 71.5 s of the 120 s slot (20.9, 14.3, 19.6, 16.7).
+- **Verified:** fake mode only, no paid call. Twelve frames checked by eye, three per clip. Rebuilt deck walked in headless Chrome: nine presses, all four recordings load and play, no page errors. Not rehearsed against speech, not seen on a projector.
+- **Status:** built, not committed.
+
 ## 2026-12-22 · A Public Showcase Repo with No Code, Drafted
 - **From → to:** one private repo → a second folder beside it, `../PointOfYou-showcase`, holding a README, a LICENSE, the nine screenshots, the cover and the pipeline diagram. No code, no `AGENTS.md`, no decision log, no deck. It isn't a git repo yet and nothing is on GitHub.
 - **Why:** ZhiHao chose "Draft showcase repo" in chat on 22 Dec, after the README entry below offered it. It's what TriVerity has.
@@ -30,7 +40,7 @@ Newest first. One entry per change that alters behaviour, the interface, data or
 - **Trade-offs:** the slides now describe `main`, and the follow-up round isn't on `ui-3d-studio` until `main` is merged in. The live-run line rests on a teammate's report, not on anything rerun here.
 - **Risks to watch:** if the follow-up round is switched off for the demo (`JUDGE_CROSS_EXAMINE=false`), card 4 is wrong again. The first recording still shows the old round loaders, replaced in `1f022e4`.
 - **Verified:** rebuilt; both slides viewed as stills at 1920×1080, card 4 fits in three lines, lint clean. No live call made. Not rehearsed.
-- **Status:** built, not committed.
+- **Status:** committed `30f980c`.
 
 ## 2026-12-22 · One Loader: The Logo, Taken Apart
 - **From → to:** five Christmas line drawings (one per kind of AI work), three of them in a row of circles above the hearing that ticked off each round. Now one loader everywhere: the logo's lilac disc, black disc and ring spin as three dots, then close into the mark. The hearing shows it beside one line naming the round the AI is on; the line goes when the last round is back. Step 1's button uses the same loader.

@@ -2,6 +2,7 @@
 // Needs Chrome, ffmpeg and the app in stage mode (fake answers, no paid call): npm run stage -- --port 3210
 // Run it from this folder: node rec.mjs   Then build the deck: node ../build.mjs
 // It makes a fresh sample case each time, so it never touches a case someone is using.
+// If an earlier run left its browser open on port 9380, give this one another: CDP_PORT=9381 node rec.mjs
 import { open, wait } from "./cdp.mjs";
 import fs from "fs";
 import path from "path";
@@ -18,7 +19,10 @@ const mode = await fetch(APP + "/api/demo").then((r) => r.json());
 if (!mode.fill) throw new Error("The app isn't in fake mode. Recording would spend on a live model, so this stops here.");
 const sample = await fetch(APP + "/api/sample").then((r) => r.json());
 const made = await fetch(APP + "/api/cases", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...sample, mine: "a" }) }).then((r) => r.json());
-const p = await open(`${APP}/case/${made.id}`, { w: W, h: H, flag: DSF, port: 9380 });
+const PORT = +(process.env.CDP_PORT ?? 9380);
+const p = await open(`${APP}/case/${made.id}`, { w: W, h: H, flag: DSF, port: PORT });
+// A fresh browser profile can take longer than open() waits. What's added below must land on the case page, not the blank one.
+for (let i = 0; i < 150 && !(await p.js(`location.pathname.startsWith('/case/')&&document.readyState==='complete'&&!!document.querySelector('h1')`)); i++) await wait(100);
 
 /* === A POINTER THE AUDIENCE CAN FOLLOW, and the demo helper hidden === */
 const css = `button.fill{visibility:hidden!important}:focus-visible{outline-color:transparent!important}html{scrollbar-width:none}
@@ -171,6 +175,17 @@ for (const k of Object.keys(CLIPS)) {
 }
 console.log("page errors:", p.errs.length ? p.errs : "none");
 p.close();
+// The profile holds Chrome's own scripts, which the project's lint would read as ours. Remove it once Chrome has let go.
+await wait(1500);
+try { fs.rmSync(`prof${PORT}`, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch {}
+// A run with a page error (a build error mid-take, say) or a clip that ran long is thrown away,
+// so it can never replace good clips. Normal lengths are 14 to 21 s; a busy machine stretches them.
+// Name clips to keep only those from a take: node rec.mjs call differ
+const slow = Object.entries(spans).filter(([k, s]) => (!only.length || only.includes(k)) && s > 23).map(([k, s]) => `${k} ${s.toFixed(0)} s`);
+if (p.errs.length || slow.length) {
+  console.error("Not kept:", p.errs.length ? `${p.errs.length} page error(s)` : "", slow.length ? `too long: ${slow.join(", ")}` : "", "\nclips/ is unchanged. Fix the app or wait for the machine to calm down, then run again.");
+  process.exit(1);
+}
 for (const k of Object.keys(CLIPS)) {
   if (only.length && !only.includes(k)) continue;
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", `fr-${k}/list.txt`, "-vf", "fps=30,scale=2560:-2:flags=lanczos,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "22", "-tune", "animation", "-g", "60", "-movflags", "+faststart", `${k}.mp4`]);
