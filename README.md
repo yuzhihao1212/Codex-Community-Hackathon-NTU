@@ -38,6 +38,51 @@ Select an image to view it full size. All nine screens, and how to retake them, 
 
 The two-minute pitch runs from one file with the app recorded: download [`docs/slides/point-of-you-pitch.html`](docs/slides/point-of-you-pitch.html) (17 MB) and open it in Chrome. The spoken script is in [`docs/demo-script.md`](docs/demo-script.md).
 
+## Try It Yourself in Five Minutes
+
+No key, no account and no network after the install: the app starts in fake mode, and the sample case's answers are written by hand. You need Node 22 or newer and a window at least 1100 px wide.
+
+```bash
+git clone https://github.com/yuzhihao1212/Codex-Community-Hackathon-NTU.git
+```
+
+```bash
+cd Codex-Community-Hackathon-NTU || exit 1
+```
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Open http://localhost:3000, then follow the sample from start to finish:
+
+| # | Press | What you should see |
+|---|---|---|
+| 1 | The black disc, **Try the sample** | Step 1 with three filled circles: QueueLess (yours), the brief, ShelfShare |
+| 2 | **Compare projects** | Step 2, "Which is stronger?": both projects above a board with four criteria |
+| 3 | One circle on each of the four rows. Pick **QueueLess** for *Testing and evidence* | A lilac **You** chip on every row. This is your call, made before any AI speaks |
+| 4 | **Hear both sides** | The hearing: two discs, one advocate speaking at a time, each line with the words it quotes |
+| 5 | **Next** four times, then **See the board** (or **Skip to the board**) | "You and the AI differ on…": black **AI** chips beside yours. Together means you agree, apart means you don't |
+| 6 | A criterion's row on the board | Under the board: both advocates' quotes for that row, then the AI's call and one next step |
+| 7 | **Ask a professor**, bottom left. This one is optional | A phone opens beside the board with the professor's own page. It shows the brief and both projects, and no picks |
+| 8 | In the phone: the dashed **F**, then **Send feedback** | The professor's outlined chips land on the board, and the phone now shows all three views |
+| 9 | **Keep** or **Change to** on each card under "After hearing both sides" | A card for each row where the AI differed, with the quote against your pick |
+| 10 | **See next steps**, bottom right | Step 4: what you changed, then one thing to do next on each criterion |
+
+Things worth trying along the way:
+
+- **Try to skip your call.** On step 2, press "Hear both sides" with a row left empty. It takes you to the row you missed and starts nothing: no advocate runs before you've judged.
+- **Look for a grade.** There isn't one, on any screen. The upper hand is per criterion, and "too close" is a column of its own.
+- **Bring your own text.** Press the logo, then the lilac disc, **New comparison**, and paste any brief and two projects. Fake mode builds its answers from your words, so the quotes are real but the arguments are plain. A live model needs a key; see [Fake Mode and Live AI](#fake-mode-and-live-ai).
+
+Short on time? `npm run demo` prints the whole sample case in the terminal, and `npm test` runs the checks behind every rule above.
+
+If something looks off: a dashed **F** in the top bar fills the screen you're on with sample answers, and pressing the logo takes you back to the menu. A case is saved in `.data/` on your machine and nowhere else.
+
 ## How It Works
 
 ![The pipeline: the AI reads the criteria from the brief, you judge first, two advocates argue and answer each other, the comparison runs twice with the projects swapped, and code decides what is kept. A professor joins only if you ask.](docs/pipeline.svg)
@@ -70,7 +115,7 @@ These are the product's rules, and `AGENTS.md` holds every screen and prompt to 
 
 ## Run It
 
-Needs Node 22 or newer. No key and no network are needed: fake mode is on by default.
+The four commands a developer needs. For a guided first run, see [Try It Yourself in Five Minutes](#try-it-yourself-in-five-minutes).
 
 ```bash
 npm install

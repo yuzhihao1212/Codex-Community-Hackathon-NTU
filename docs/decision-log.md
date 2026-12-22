@@ -2,6 +2,26 @@
 
 Newest first. One entry per change that alters behaviour, the interface, data or the process.
 
+## 2026-12-22 · A Happy Path for Judges in the README
+- **From → to:** the README gave four commands and a stage paragraph written for a presenter → a section, "Try It Yourself in Five Minutes", placed straight after the screenshots: clone, install, run, then ten numbered presses through the sample with what each should show, three things worth trying, and a way out if something looks off. "Run It" now points to it. `scripts/screenshots.mjs` takes `OUT=<folder>`, so the path can be walked without replacing the README's screenshots.
+- **Why:** ZhiHao asked in chat on 22 Dec for a clear happy path judges can follow on their own.
+- **Problem it solves:** a judge alone with the repo had to work out which disc to press, that every row needs a pick, and that the professor is optional.
+- **Why this way:** a separate `docs/` page lost: judges read the front page. Telling them to press F on every screen lost: judging first is the point, so they make their own picks, with one suggested pick so they see a disagreement. `npm run dev` won over `npm run stage`: one fewer thing to explain, and both are fake mode.
+- **Trade-offs:** a judge can finish the sample without help. Costs: about 40 more README lines, and ten steps that go stale when a button's wording changes.
+- **Risks to watch:** the repo is private, so the clone step only works for people given access. The steps name buttons by their labels; rename one and the table is wrong.
+- **Verified:** the path from step 3 to step 10 was walked by script on `ui-3d-studio` after `main` was merged in, in fake mode, with no page errors; steps 1 and 2 and the missed-row behaviour were read from `app/page.tsx` and `CaseView.tsx`. No paid call. Not checked: a fresh clone and install on another machine, port 3000 (the walk used the stage server on 3210), or how the table renders on GitHub.
+- **Status:** built on `ui-3d-studio`, not committed.
+
+## 2026-12-22 · A Narrated Product Demo Video, Built from the App's Own Recordings
+- **From → to:** the only moving demo was the stage deck's four silent clips, which need a presenter. Now `docs/video/` builds a narrated video of about two minutes (1920×1080): a question, the logo, six recordings of the app, and a closing card, with captions and a Gemini voice.
+- **Why:** ZhiHao asked in chat on 22 Dec for a two-minute product demo video with a Gemini voice, then approved the script, the Kore voice and about 12 paid voice calls.
+- **Problem it solves:** nothing showed the product to someone who wasn't in the room. The deck's clips also still showed the old row of round loaders.
+- **Why this way:** the video-shotcraft skill's dark Ink Press template lost: it would put a second look over an app that has one ink and one accent. A plain ffmpeg cut of the clips lost: no captions, no push-in on the AI's reason. The title cards reuse the app's colours and typeface, and the two discs that carry the opening numbers close into the logo.
+- **Trade-offs:** a new Remotion project to keep (about 190 packages in its own `node_modules`, not committed) and a half-size draft takes about 5 minutes to render on this Mac. The voice is an AI voice, not ZhiHao's; the closing card says so. No music bed, so it sounds plain beside a typical promo. Remotion is free for individuals and small teams; a company may need a licence.
+- **Risks to watch:** the video shows the app as recorded on 22 Dec with sample answers, and every clip says so on screen; record again after a change to those screens. Scene lengths follow the voice takes, so a retake can move the cut by a second or two.
+- **Verified:** recorded in fake mode (the recorder refuses otherwise), no paid call so far. Draft rendered with a free placeholder voice (macOS `say`) and frames checked at each sync point. Types pass; the folder lints clean. A recorder bug found and fixed on the way: its encoder stretched a clip wherever capture ran faster than 25 fps, so marks drifted late in a clip. Not checked yet: the Gemini voice (waiting on a key in `.env.local`), a full-size render, an independent review.
+- **Status:** built on `ui-3d-studio`, not committed. Narration is a placeholder until the Gemini takes are made.
+
 ## 2026-12-22 · Three Deck Recordings Redone, and a Recorder That Discards Bad Takes
 - **From → to:** the deck's four recordings were from 14:52 and the first still showed the three round loaders removed in `1f022e4` → `call`, `differ` and `prof` are re-recorded from the app as it is now (one loader, the logo taken apart); `next` stays the 14:52 recording. `record/rec.mjs` now throws a take away, leaving `clips/` alone, if the page raised an error or a clip to be kept ran over 23 s, and `node rec.mjs call differ` keeps only the named clips from a take. It also deletes its temporary browser profile after each run, because the project's lint read Chrome's own scripts in it as 61 to 77 errors of ours.
 - **Why:** ZhiHao asked in chat to re-record after the loader change.
@@ -10,7 +30,7 @@ Newest first. One entry per change that alters behaviour, the interface, data or
 - **Trade-offs:** the deck's recordings now come from two takes, 50 minutes apart. Each plays on its own slide, with the same sample case and picks, so nothing carries across. The guard's 23 s limit is a rule of thumb from four takes; a slower laptop may need it raised.
 - **Risks to watch:** any later change to the second look or the next-steps screen makes `next` stale; re-record it alone with `node rec.mjs next`. Recordings run 71.5 s of the 120 s slot (20.9, 14.3, 19.6, 16.7).
 - **Verified:** fake mode only, no paid call. Twelve frames checked by eye, three per clip. Rebuilt deck walked in headless Chrome: nine presses, all four recordings load and play, no page errors. Not rehearsed against speech, not seen on a projector.
-- **Status:** built, not committed.
+- **Status:** committed `5cc121b`.
 
 ## 2026-12-22 · A Public Showcase Repo with No Code, Drafted
 - **From → to:** one private repo → a second folder beside it, `../PointOfYou-showcase`, holding a README, a LICENSE, the nine screenshots, the cover and the pipeline diagram. No code, no `AGENTS.md`, no decision log, no deck. It isn't a git repo yet and nothing is on GitHub.

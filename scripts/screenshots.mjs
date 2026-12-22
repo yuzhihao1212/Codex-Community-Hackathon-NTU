@@ -9,7 +9,7 @@ import { fileURLToPath } from "url";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const APP = process.env.APP ?? "http://localhost:3210", W = 1280, H = 800;
-const out = path.join(root, "docs/screenshots");
+const out = process.env.OUT ?? path.join(root, "docs/screenshots"); // OUT=/some/folder walks the path without replacing the README's screenshots
 fs.mkdirSync(out, { recursive: true });
 const scratch = path.join(root, "docs/slides/point-of-you-pitch/record/out");
 fs.mkdirSync(scratch, { recursive: true });
