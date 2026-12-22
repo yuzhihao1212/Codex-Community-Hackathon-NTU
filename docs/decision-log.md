@@ -2,7 +2,6 @@
 
 Newest first. One entry per change that alters behaviour, the interface, data or the process.
 
-<<<<<<< HEAD
 ## 2026-12-22 · Two Deck Recordings Redone for PR #5's Screens
 - **From → to:** the deck's `call` and `differ` recordings predated PR #5 → both are re-recorded from `ui-3d-studio` with `main` merged in: the hearing's wait now shows the progress bar and step feed, and the detail panel shows the "Test the evidence" question box. `prof` (15:42) and `next` (14:52) are unchanged. `record/rec.mjs` now also discards a kept clip recorded under 20 frames a second.
 - **Why:** ZhiHao asked in chat for the stale clips to be re-recorded once PR #5 was integrated.
@@ -42,7 +41,7 @@ Newest first. One entry per change that alters behaviour, the interface, data or
 - **Risks to watch:** any later change to the second look or the next-steps screen makes `next` stale; re-record it alone with `node rec.mjs next`. Recordings run 71.5 s of the 120 s slot (20.9, 14.3, 19.6, 16.7).
 - **Verified:** fake mode only, no paid call. Twelve frames checked by eye, three per clip. Rebuilt deck walked in headless Chrome: nine presses, all four recordings load and play, no page errors. Not rehearsed against speech, not seen on a projector.
 - **Status:** committed `5cc121b`.
-=======
+
 ## 2026-12-22 · Live SSE Multi-Agent Progress Bar and Activity Feed
 - **From → to:** static one-line round label during waits (`Two advocates read the projects`, `Compare twice, in swapped order`) → real-time Server-Sent Events (SSE) progress streaming from the `@openai/agents` pipeline (`lib/http.ts`, `lib/agents/*.ts`) rendered by `components/AgentProgress.tsx` (using the existing `Thinking` loader, a flat lilac progress bar, and a compact live feed of active/completed agents, guardrail retries, and Judge cross-examination).
 - **Why:** requested in chat on 22 Dec so students aren't waiting blindly during 10–30 s live LLM hearings and can see explicit multi-agent orchestration (quote verification, swapped-order passes, guardrail auto-repairs, cross-examination) in real time.
@@ -61,7 +60,6 @@ Newest first. One entry per change that alters behaviour, the interface, data or
 - **Risks to watch:** students asking off-topic or adversarial questions—mitigated by `unsafeText` input checks, strict JSON data separation, and `OutputGuardrail` checks on the Judge note.
 - **Verified:** 39/39 tests pass (2 new tests covering student-first/post-verdict 409 gates, input validation, fake mode quote grounding, live fabricated-quote stripping, `LLM_JUDGE_MODEL` routing, and guardrail repair retry on `JudgeFollowUpAgent`), `eslint`, `tsc --noEmit`, and `next build` pass. Live smoke test on `gpt-5.4` completed in 5.7 s with 4/4 verified verbatim quotes (`droppedQuotes: 0`) and `source: "ai"` across both advocates and the Judge synthesis note.
 - **Status:** rebased on latest `main` (PR #4) on branch `feat/interactive-cross-exam`, not yet committed.
->>>>>>> origin/main
 
 ## 2026-12-22 · A Public Showcase Repo with No Code, Drafted
 - **From → to:** one private repo → a second folder beside it, `../PointOfYou-showcase`, holding a README, a LICENSE, the nine screenshots, the cover and the pipeline diagram. No code, no `AGENTS.md`, no decision log, no deck. It isn't a git repo yet and nothing is on GitHub.
