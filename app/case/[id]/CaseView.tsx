@@ -2,7 +2,7 @@
 
 // The student's page, steps 2 to 4: judge, hear both sides, see what to do next.
 // Asking a professor is an extra, open from step 3 on. It isn't a step and nothing waits on it.
-import { Check, Loader2, Smartphone, UserPlus, X } from "lucide-react";
+import { Smartphone, UserPlus, X } from "lucide-react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -10,14 +10,10 @@ import { api } from "@/components/api";
 import { Board, Detail, aiToken, initials } from "@/components/Board";
 import type { Token } from "@/components/Board";
 import { FESTIVE, Sprite } from "@/components/Festive";
+import { ROUNDS, Rounds } from "@/components/Rounds";
 import { Shell } from "@/components/Shell";
-import type { Case, Pick, Side, Step } from "@/lib/types.ts";
+import type { Case, Pick, Side } from "@/lib/types.ts";
 
-const ROUNDS: { step: Step; doing: string }[] = [
-  { step: "advocates", doing: "Two advocates read the projects" },
-  { step: "rebuttals", doing: "Each answers the other" },
-  { step: "verdicts", doing: "Compare twice, in swapped order" },
-];
 const SOURCE = { ai: "AI", fake: "Sample answers", fallback: "Saved answers" } as const;
 
 /** The professor's link for a real phone. Only rendered in the browser, after the hearing. */
@@ -61,6 +57,9 @@ export function CaseView({ id }: { id: string }) {
   const [chosen, setChosen] = useState<string | null>(null);
   /** The professor's phone and link are out. The student opens them; they never open by themselves. */
   const [asking, setAsking] = useState(false);
+  /** The hearing is being played out on stage. The board waits for its last line. */
+  const [playing, setPlaying] = useState(false);
+  const endPlay = useCallback(() => setPlaying(false), []);
   const running = useRef(false);
 
   /** Runs whichever rounds are left, one request each, showing each as it lands. */
@@ -68,6 +67,7 @@ export function CaseView({ id }: { id: string }) {
     if (running.current) return;
     running.current = true;
     setError("");
+    if (ROUNDS.some(({ step }) => !from.hearing[step])) setPlaying(true);
     try {
       let current = from;
       for (const { step } of ROUNDS) {
@@ -93,7 +93,7 @@ export function CaseView({ id }: { id: string }) {
   }, [id, hear]);
 
   // A professor may answer at any time once the link is out. Look more often while the phone is on screen.
-  const done = Boolean(c?.hearing.verdicts);
+  const done = Boolean(c?.hearing.verdicts) && !playing;
   useEffect(() => {
     if (!done) return;
     const timer = setInterval(() => {
@@ -166,7 +166,6 @@ export function CaseView({ id }: { id: string }) {
   ];
   const apart = ai.length ? c.criteria.filter((x) => c.studentPicks?.[x.id] !== ai[0].picks[x.id]) : [];
   const selected = c.criteria.find((x) => x.id === chosen) ?? apart[0] ?? c.criteria[0];
-  const waitingOn = ROUNDS.findIndex(({ step }) => !c.hearing[step]);
   const total = c.criteria.length;
 
   const headline = at === 4 ? "What to do next"
@@ -191,19 +190,7 @@ export function CaseView({ id }: { id: string }) {
     <Shell step={done ? at : 3} reach={done ? 4 : 0} onStep={setAt} side={phone}
       end={verdicts && verdicts[0]?.source !== "ai" && <span className="pill">{SOURCE[verdicts[0].source]}</span>}>
       <h1>{headline}</h1>
-      {!done && (
-        <ol className="rounds" aria-live="polite">
-          {ROUNDS.map(({ step, doing }, i) => (
-            <li key={step} className={i < waitingOn ? "done" : i === waitingOn ? "doing" : "waiting"}>
-              <span className="mark">
-                {i < waitingOn ? <Check size={16} aria-label="Done" />
-                  : i === waitingOn && !error ? <Loader2 size={16} className="spin" aria-label="Working" /> : null}
-              </span>
-              {doing}
-            </li>
-          ))}
-        </ol>
-      )}
+      {!done && <Rounds c={c} stuck={Boolean(error)} onEnd={endPlay} />}
       {error && (
         <div className="error" role="alert" style={{ marginBottom: 24 }}>
           <p>{error}</p>
@@ -211,7 +198,7 @@ export function CaseView({ id }: { id: string }) {
         </div>
       )}
 
-      {at === 3 && (
+      {at === 3 && done && (
         <>
           <Board key="board" criteria={c.criteria} projects={c.projects} tokens={tokens}
             selected={advocates ? selected.id : undefined} onSelect={advocates ? setChosen : undefined} />

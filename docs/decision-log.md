@@ -2,6 +2,16 @@
 
 Newest first. One entry per change that alters behaviour, the interface, data or the process.
 
+## 2026-12-22 · The Hearing Is Played Out by Two Discs, One Line at a Time
+- **From → to:** a three-line checklist that ticks while the rounds run, with the board already on screen → the logo's two discs face each other and speak one at a time (a quote each, a reply each, then the AI's chip landing beside yours on one criterion), and the board appears when the last line has been said. A "Skip to the board" button shows once the answers are in.
+- **Why:** asked for in chat on 22 Dec: make the build striking and practical, with each project as a character. Option A ("one voice at a time") picked from a two-option mockup.
+- **Problem it solves:** the hearing was the flattest moment of the demo, a wait with a spinner, and the two advocates were only two cards of text.
+- **Why this way:** a battle between the two characters was proposed and turned down: a fight needs a winner, which breaks "no grades, no overall winner" and turns the story from the student's judgement into the AI picking a champion. Option B (both sides' lines stack side by side and stay) lost to A on the day because A reads better from the back of a room. Two earlier ideas, rows that rise where voices split and a chip that opens its quote, were mocked up and not built.
+- **Trade-offs:** the hearing takes 11.5 s from the button to the board in stage mode (measured once in the browser), up from about 4.5 s, so about 7 s more of a two-minute demo; the skip button is the way back. Only the first criterion both advocates quoted is argued on stage, with one quote each; the cards under the board still show every quote. The board no longer sits under the rounds while they run. About 130 lines of component and 30 of styles.
+- **Risks to watch:** two seconds is short for a long quote or reply on a projector; if the audience can't read it, raise `LINE` in `components/Rounds.tsx`. A live run returns rounds more slowly, and the stage then waits on a line until the next round is back.
+- **Verified:** in fake mode in the built-in browser: the full path from four picks through "Hear both sides" to the board, the resume path after a reload, the skip button, and 375 px wide with no sideways scroll. Types, lint, tests and build pass. Not checked: a live run, a screen reader, reduced motion by hand, the projector.
+- **Status:** built on branch `ui-3d-studio`, not committed. Flat discs only; the 3D orbs in `components/Orbs3D.tsx` are still unused.
+
 ## 2026-12-22 · The Pitch Is About the Student, Not a Judging Copilot
 - **From → to:** a teammate's two-minute script pitching "Counterpart, a judging copilot for close hackathon finals", where a panel uses it to choose between finalists → `docs/demo-script.md`, which pitches Point of You to the same room: the student judges first, the AI's chips land on the board, a professor answers blind, and the close is "no grade, no winner".
 - **Why:** decided in chat on 22 Dec, after the draft was read against the thesis, the product rules and the screens. The teammate who wrote the draft hasn't agreed to the rewrite yet.
