@@ -2,6 +2,20 @@
 
 Read `README.md` first for what the product does and how the pipeline runs.
 
+## The Thesis
+
+> **You learn to judge by judging.** So your view goes first, and every other view is placed beside it, never over it.
+
+This is what the name Point of You means: the point of view that matters here is yours. The AI and the professor are there to test your view, with quotes you can check. They don't replace it.
+
+Ask three questions of any new screen, prompt, label or feature. Each needs a yes.
+
+1. **First.** Does the student still commit to a view before any other voice speaks?
+2. **Beside.** Is every other view shown next to the student's, with its author and its evidence, so the student can compare them?
+3. **Never over.** Does the student still make the final call, with no grade, rank, total or winner settling it for them?
+
+The seven product rules below are how the thesis is kept today. When a rule doesn't cover a case, go back to the thesis. A change that breaks the thesis needs a decision-log entry that says so, not a quiet exception.
+
 ## The Product Rules
 
 Check every screen, prompt and label against these before calling it done.

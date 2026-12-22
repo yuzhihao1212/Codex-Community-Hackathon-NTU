@@ -2,6 +2,16 @@
 
 Newest first. One entry per change that alters behaviour, the interface, data or the process.
 
+## 2026-12-22 · A Thesis Above the Product Rules
+- **From → to:** seven product rules with nothing written down that ties them together → one thesis at the top of `AGENTS.md`: "You learn to judge by judging. So your view goes first, and every other view is placed beside it, never over it." Three yes/no checks follow it (first, beside, never over). The seven rules are unchanged.
+- **Why:** asked for in chat on 22 Dec, after the name Point of You was picked, so the idea behind the name stays as a design rule and not only a label.
+- **Problem it solves:** the rules cover the screens built so far. A new idea none of them names (an AI first guess at the student's picks, a summary that reads like a ruling, a leaderboard) had nothing to be checked against.
+- **Why this way:** a mission paragraph lost, because nobody can check a screen against a paragraph. A thesis about the AI ("the AI argues, code decides") lost, because it describes the pipeline and not what the student gets. Putting it only in the README lost, because agents and teammates read `AGENTS.md` before they build.
+- **Trade-offs:** one test for any new idea, and a reason to give when turning a feature down. In return it rules out things a judge may ask for (an overall score, a ranking, an AI-first quick mode), and it's one more statement to keep true. No code changed. Way back: delete the section.
+- **Risks to watch:** the README tagline says "A professor has the last word", which reads against "never over". It means last in order; reword it if people read it as a ruling. The code, the README and the `AGENTS.md` title still say Counterpart. "You learn to judge by judging" is a claim, not a result: nobody outside the team has used the product, and the Bartholomew et al. (2020) citation in the pipeline entry below is still to verify.
+- **Verified:** read against the seven product rules and the design rules. Each product rule serves at least one of the three checks and none conflicts. Nothing was run; no test can check this rule.
+- **Status:** built, not committed.
+
 ## 2026-12-22 · The PR Check Must Pass Before a Merge
 - **From → to:** the "Lint, types, tests and build" check only reported on a PR → the `main` ruleset now requires it, from GitHub Actions only. A PR with a red or missing check can't merge, for anyone.
 - **Why:** decided in chat on 22 Dec, once the first run on PR #1 was green. Follows "Every Pull Request Runs Lint, Types, Tests and a Build" below.
