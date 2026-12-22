@@ -1,0 +1,87 @@
+// The shapes every part of the app shares. Keep this file free of logic.
+
+export type Side = "a" | "b";
+/** Which project has the upper hand on one criterion. "even" means too close to call. */
+export type Pick = Side | "even";
+/** Who wrote a piece of text: the live model, fake mode, or the fallback after a failed check. */
+export type Source = "ai" | "fake" | "fallback";
+export type Step = "advocates" | "rebuttals" | "verdicts";
+
+export interface Project {
+  title: string;
+  text: string;
+}
+
+export interface Criterion {
+  id: string; // "C1", "C2", ...
+  name: string;
+  description: string;
+}
+
+export interface Point {
+  criterionId: string;
+  claim: string;
+  /** Only quotes found word for word in the advocate's own project survive. */
+  quotes: string[];
+}
+
+export interface AdvocateCase {
+  side: Side;
+  opening: string;
+  points: Point[];
+  /** Quotes the model gave that were not in the project, so the code removed them. */
+  droppedQuotes: number;
+  source: Source;
+}
+
+export interface Rebuttal {
+  side: Side;
+  reply: string;
+  /** One thing this advocate's own project could learn from the other one. */
+  learn: string;
+  learnCriterionId: string;
+  source: Source;
+}
+
+export interface Verdict {
+  criterionId: string;
+  upperHand: Pick;
+  reason: string;
+  nextStepA: string;
+  nextStepB: string;
+  /** False when the call flipped after the projects swapped places, so the code set it to "even". */
+  stable: boolean;
+  source: Source;
+}
+
+export interface Hearing {
+  advocates?: Record<Side, AdvocateCase>;
+  rebuttals?: Record<Side, Rebuttal>;
+  verdicts?: Verdict[];
+}
+
+export interface Review {
+  id: string;
+  name: string;
+  field: string;
+  picks: Record<string, Pick>;
+  feedbackA: string;
+  feedbackB: string;
+  createdAt: string;
+}
+
+export interface Case {
+  id: string; // the student's key
+  reviewKey: string; // the professor's key, a different secret
+  createdAt: string;
+  brief: string;
+  projects: Record<Side, Project>;
+  /** Which project is the student's own, if either. */
+  mine: Side | null;
+  criteria: Criterion[];
+  criteriaSource: Source;
+  /** Null until the student has judged. No agent runs before that. */
+  studentPicks: Record<string, Pick> | null;
+  hearing: Hearing;
+  reviews: Review[];
+}

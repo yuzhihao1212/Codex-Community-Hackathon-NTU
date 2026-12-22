@@ -1,0 +1,10 @@
+# Netlify finds Next.js by itself and adds its own adapter; nothing to install or pin.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Runtime settings can't live here: functions never read this file.
+# Set STORE, FAKE_AI and the LLM_ values in the Netlify UI, then redeploy. See README.
