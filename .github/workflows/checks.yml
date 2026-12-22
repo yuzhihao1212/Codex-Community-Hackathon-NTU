@@ -1,0 +1,34 @@
+name: Checks
+
+on:
+  pull_request:
+
+# A new push to the same PR stops the run for the older push.
+concurrency:
+  group: checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint, types, tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      # Node 22 matches NODE_VERSION in netlify.toml.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+
+      # FAKE_AI is left unset, so nothing here can call a paid model.
+      - run: npm test
+      - run: npm run build
