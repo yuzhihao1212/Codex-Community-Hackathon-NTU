@@ -2,6 +2,20 @@
 
 Newest first. One entry per change that alters behaviour, the interface, data or the process.
 
+## 2026-12-22 · Modular Multi-Agent Engine on `@openai/agents` with Judge Cross-Examination
+- **From → to:** monolithic `lib/pipeline.ts` with raw `completeJson` calls, blind retries, whole-round fallback, and a Judge lacking the brief → modular `lib/agents/` (`runner`, `criteria`, `advocate`, `rebuttal`, `judge`) powered by `@openai/agents` + Zod strict `outputType` + `OutputGuardrail`, with `lib/pipeline.ts` kept as a thin 4-function facade.
+- **Why:** decided in chat on 22 Dec to align with the Codex Community Hackathon, make the agent layer independently maintainable, and fix five concrete reliability gaps before running live AI.
+- **Problems solved:**
+  - `statesAGrade` previously rejected factual project percentages/ratios (e.g. `40% faster`, `14/20 students`) while missing letter grades (`A+`) and `"overall winner"` wording.
+  - Judge lacked the original `brief` and advocate concessions, placed `upper_hand` before `reason`, lacked low-temperature stabilization, and risked leaking `"Project 1"` / `"Project 2"` slot labels.
+  - One malformed verdict criterion previously downgraded the entire round to `fallback`; retries gave no failure feedback.
+  - Flipped criteria immediately discarded nuance instead of testing whether a targeted evidence follow-up resolves the ambiguity.
+- **Why this way:** `@openai/agents` + `OpenAIChatCompletionsModel` stays inside the single Next.js app (no extra Python service to deploy), keeps all network calls gated through `lib/llm.ts` (preserving `fakeMode`, `dailyCallCap`, timeout, and `fetch`-stubbed tests), and supports `LLM_RESPONSE_FORMAT=json_object` for non-strict OpenAI-compatible endpoints. Cross-examination is bounded to at most 1 round on at most 2 flipped criteria (toggleable via `JUDGE_CROSS_EXAMINE=false`).
+- **Trade-offs:** adds `@openai/agents` and `zod` dependencies; when criteria flip under live AI with cross-examination enabled, extra calls run (1 questioner + 2 parallel follow-ups + 2 parallel swapped re-judges on disputed criteria only).
+- **Risks to watch:** live latency if a slow model triggers both repair retries and cross-examination under Netlify's 60 s limit; can be bounded immediately with `JUDGE_CROSS_EXAMINE=false` or a fast model.
+- **Verified:** 32/32 tests pass (5 new tests covering Repair Retry on leaked `"Project 1"`, Adaptive Cross-Examination resolving a flipped criterion, per-criterion partial fallback, metric-safe grade checks, and CJK quotes), `tsc --noEmit`, `eslint`, and `next build` all pass. First live run on `gpt-5.4` (`gpt-5.4-2026-03-05`) via `npm run eval:agents` (2 scenarios, 7 criteria) achieved 100% quote survival (28/28, including 1 live guardrail repair retry), 100% Judge stability (7/7), 1/1 cross-examination resolution on `C4`, 0/7 fallbacks, 4/4 match with the hand-written sample baseline, and resisted the prompt-injection scenario (step latency 3.4–17.6 s). Also verified end-to-end in the browser (`FAKE_AI=false`) across student judging, live 3-round hearing, professor blind review, and 3-voice reveal. Architecture and methodology documented in `docs/agent-architecture.md`.
+- **Status:** committed on branch `agents-openai-sdk`.
+
 ## 2026-12-22 · A Hand-Written Sample Case for the Demo, No Deploy Today
 - **From → to:** fake mode built thin answers for every case, and the plan was to deploy with live AI → the sample case now gets a hearing written by hand, `npm run stage` holds each round for 1.5 s, and the demo runs from a laptop. The Netlify deploy and the live AI run are both put off.
 - **Why:** decided in chat on 22 Dec. The pitch is two minutes (intro, demo, closing) for a prototype, so a hardcoded case is enough.
