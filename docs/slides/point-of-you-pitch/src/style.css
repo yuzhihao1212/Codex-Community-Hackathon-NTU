@@ -1,0 +1,131 @@
+/* ===========================================
+   NIGHT STUDIO: one ink, one accent, soft greys
+   Change these to change the whole look
+   =========================================== */
+:root {
+  --stage-bg: #000;
+  --bg: #131217;
+  --slide-bg: transparent;
+  --ink: #f6f5f8;
+  --soft: #a9a6b3;
+  --line: #2e2c36;
+  --card: #1b1a21;
+  --accent: #b69cff; /* you */
+  --dark: #16151a; /* words that sit on a pale disc */
+  --font: "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif; /* the app's own typeface: nothing to download */
+  --out: cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+* { box-sizing: border-box; }
+.deck-stage { font-family: var(--font); color: var(--ink); background: var(--bg); }
+canvas.scene { position: absolute; inset: 0; width: 1920px; height: 1080px; max-width: none; max-height: none; }
+.slide { transition: opacity 0.45s ease, visibility 0.45s; }
+.slide > * { position: absolute; margin: 0; }
+
+/* === WORDS ARRIVE AFTER THE SHAPES === */
+.rise { opacity: 0; transform: translateY(26px); transition: opacity 0.3s ease, transform 0.3s ease; }
+.slide.active .rise { opacity: 1; transform: none; transition: opacity 0.75s var(--out), transform 0.75s var(--out); transition-delay: 0.45s; }
+.slide.active .rise + .rise { transition-delay: 0.6s; }
+.slide.active .rise + .rise + .rise { transition-delay: 0.75s; }
+html:not(.opened) #s-title .rise { opacity: 0; transform: translateY(26px); }
+.still * { transition: none !important; animation: none !important; }
+
+/* === TYPE === */
+.big { font-size: 138px; font-weight: 600; letter-spacing: -0.025em; line-height: 1; white-space: nowrap; left: 120px; top: 372px; }
+.line { font-size: 42px; font-weight: 500; color: var(--soft); line-height: 1.38; left: 124px; top: 560px; width: 860px; }
+.line b { color: var(--ink); font-weight: 600; }
+.rule { left: 124px; top: 318px; width: 72px; height: 6px; border-radius: 3px; background: var(--accent); }
+.foot { left: 96px; right: 96px; bottom: 60px; display: flex; justify-content: space-between; font-size: 26px; font-weight: 500; color: var(--soft); }
+.mid { left: 0; right: 0; width: auto; text-align: center; }
+
+/* === ASK THE ROOM: words pinned to the two discs and the ring === */
+.pin { left: 0; top: 0; opacity: 0; transition: opacity 0.3s ease; will-change: transform; }
+.slide.active .pin { opacity: 1; transition: opacity 0.6s ease 0.75s; }
+.disc { width: 520px; text-align: center; color: var(--dark); }
+.team { margin: 0 0 22px; font-size: 44px; font-weight: 600; letter-spacing: -0.01em; }
+.stats { display: flex; justify-content: center; gap: 36px; }
+.stat { display: flex; flex-direction: column; align-items: center; }
+.lab { font-size: 25px; font-weight: 500; line-height: 1.2; }
+.disc .lab { max-width: 190px; min-height: 60px; display: flex; align-items: flex-end; opacity: 0.72; }
+.num { font-size: 168px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
+.num.sm { font-size: 124px; }
+.brief { width: 420px; text-align: center; display: flex; flex-direction: column; gap: 6px; }
+.brief .lab { color: var(--soft); }
+.brief strong { font-size: 36px; font-weight: 600; }
+.ask { left: 0; right: 0; top: 880px; text-align: center; font-size: 76px; font-weight: 600; letter-spacing: -0.02em; }
+
+/* === THE NAME: "View" rolls over into "You" === */
+.swap { display: inline-block; position: relative; height: 1.12em; vertical-align: bottom; overflow: hidden; width: var(--w-old, 3em); transition: width 0.7s var(--out) 0.1s; }
+.swap > span { position: absolute; left: 0; bottom: 0.06em; white-space: nowrap; }
+.swap i { display: inline-block; font-style: normal; transition: transform 0.65s var(--out), opacity 0.4s ease; transition-delay: calc(var(--i) * 80ms); }
+.swap .new i { transform: translateY(108%); opacity: 0; color: var(--accent); }
+.rolled .swap { width: var(--w-new, 2.2em); }
+.rolled .swap .old i { transform: translateY(-108%); opacity: 0; }
+.rolled .swap .new i { transform: none; opacity: 1; }
+.after { opacity: 0; transform: translateY(26px); transition: opacity 0.3s ease, transform 0.3s ease; }
+.rolled .after { opacity: 1; transform: none; transition: opacity 0.75s var(--out) 0.9s, transform 0.75s var(--out) 0.9s; }
+
+/* === THE RECORDINGS === */
+.win { left: 200px; top: 104px; width: 1520px; height: 855px; border-radius: 22px; overflow: hidden; background: #e9e8ec; box-shadow: 0 0 0 1px var(--line), 0 30px 90px rgb(0 0 0 / 0.55); }
+.win video { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; }
+.pending { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; font-size: 34px; font-weight: 500; color: #5b5963; }
+.has-clip .pending { display: none; }
+/* The first recording opens out of the ring, like a lens. Later ones just change in place. */
+.clip.lens .win { animation: lens 0.95s var(--out) both; }
+@keyframes lens { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(75% at 50% 50%); } }
+.cap { left: 200px; top: 984px; font-size: 38px; font-weight: 600; letter-spacing: -0.01em; }
+
+/* === CHROME over the recordings and question slides === */
+.brand, .rail, .note, .prog { position: absolute; margin: 0; opacity: 0; transition: opacity 0.4s ease; pointer-events: none; z-index: 2; }
+.brand { left: 206px; top: 38px; font-size: 28px; font-weight: 600; letter-spacing: -0.01em; }
+.rail { right: 268px; top: 40px; padding: 0; list-style: none; display: flex; gap: 34px; font-size: 24px; font-weight: 500; color: #6d6a78; }
+.rail li.on { color: var(--ink); }
+.rail li.on::before { content: ""; display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: var(--accent); margin-right: 11px; vertical-align: 2px; }
+.note { right: 200px; top: 990px; font-size: 24px; font-weight: 500; color: var(--soft); }
+.prog { right: 204px; top: 32px; width: 44px; height: 44px; transform: rotate(-90deg); }
+.prog circle { fill: none; stroke: var(--line); stroke-width: 4; }
+.prog .arc { stroke: var(--soft); stroke-dasharray: 100; stroke-dashoffset: 100; stroke-linecap: round; }
+.prog.done .arc { stroke: var(--accent); }
+.in-clip .brand, .in-clip .rail, .in-clip .note, .in-clip .prog, .in-aside .brand { opacity: 1; }
+
+/* === NO GRADE, NO WINNER === */
+#s-verdict .big { top: 118px; }
+.lane { font-size: 30px; font-weight: 600; color: var(--soft); white-space: nowrap; }
+.who { font-size: 28px; font-weight: 600; white-space: nowrap; color: var(--dark); } /* these sit on the pale slab */
+.low { top: 900px; }
+
+/* === CLOSE === */
+.end { top: 700px; }
+.endline { top: 868px; }
+
+/* === QUESTION SLIDES === */
+.aside h2 { left: 200px; top: 150px; font-size: 84px; font-weight: 600; letter-spacing: -0.02em; }
+.aside ol, .aside ul { list-style: none; padding: 0; margin: 0; }
+.grid { left: 200px; top: 310px; width: 1520px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.grid li { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 28px 30px 30px; min-height: 236px; display: flex; flex-direction: column; gap: 10px; }
+.grid i { font-style: normal; font-size: 22px; font-weight: 600; color: var(--dark); background: var(--accent); width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 6px; }
+.grid b, .rows b, .cols h3 { font-size: 32px; font-weight: 600; }
+.grid span, .rows span, .cols li { font-size: 28px; line-height: 1.35; color: var(--soft); }
+.under { left: 200px; top: 906px; font-size: 34px; font-weight: 600; }
+.cols { left: 200px; top: 320px; width: 1520px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.cols > div { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 34px 38px 40px; min-height: 500px; }
+.cols h3 { margin: 0 0 22px; }
+.cols li { padding: 16px 0; border-top: 1px solid var(--line); font-size: 30px; }
+.rows { left: 200px; top: 320px; width: 1520px; display: flex; flex-direction: column; gap: 22px; }
+.rows li { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 30px 38px; display: grid; grid-template-columns: 520px 1fr; align-items: center; gap: 30px; }
+.rows span { font-size: 30px; }
+
+/* === SPEAKING NOTES (N) === */
+.notes { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 22px 200px 26px; background: rgb(10 9 13 / 0.92); border-top: 1px solid var(--line); font-size: 30px; line-height: 1.4; color: var(--ink); z-index: 5; }
+
+/* === EDIT THE WORDS (E) === */
+.hot { position: fixed; left: 0; top: 0; width: 80px; height: 80px; z-index: 10000; }
+.edit { position: fixed; left: 18px; top: 18px; z-index: 10001; width: 44px; height: 44px; border-radius: 12px; border: 1px solid #3a3844; background: #1b1a21; color: #f6f5f8; display: grid; place-items: center; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+.edit svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.edit.show, .edit[aria-pressed="true"] { opacity: 1; pointer-events: auto; }
+.edit[aria-pressed="true"] { background: var(--accent); color: var(--dark); border-color: var(--accent); }
+.editing [data-e] { outline: 2px dashed rgb(182 156 255 / 0.6); outline-offset: 6px; border-radius: 4px; cursor: text; }
+.edit:focus-visible, [data-e]:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .clip.lens .win { animation: none; }
+}

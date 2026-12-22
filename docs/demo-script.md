@@ -24,11 +24,11 @@
 | 1 | Two discs: 22 tests, 18 students, 2 loans | "Two student teams answered the same brief…" to "Which team would you back?" |
 | 2 | You just judged. | "You just made a judgement call…" |
 | 3 | Point of View rolls into Point of You | "This is Point of You. Y, O, U." |
-| 4 | Recording: four picks, then the first advocate (16 s) | "QueueLess is my team…" to "…the screen says so." |
-| 5 | Recording: the reply, the AI's chips, the testing row (18 s) | "Black chips are the AI…" to "Fair." |
-| 6 | Recording: the professor's phone, then three voices on the board (18 s) | "I can also ask a professor…" |
-| 7 | Recording: next steps (11 s) | "I leave with a next step for every criterion…" |
-| 8 | No grade. No winner. | "Each comparison runs twice…" |
+| 4 | Recording: four picks, then each advocate's quote on testing (19 s) | "QueueLess is my team…" to "…then argue back." |
+| 5 | Recording: the AI's chips land, then the testing row's quotes and the AI's call (19 s) | "Black chips are the AI…" to "Fair." |
+| 6 | Recording: the professor's phone, then three voices on the board (19 s) | "I can also ask a professor…" to "…three answers." |
+| 7 | Recording: keep or change, then "You changed 1 of 2 picks" (14 s; it shows from about 10 s) | "Now the app asks me…" to "…I'm keeping mine." |
+| 8 | No grade. No winner. | "No grade, no winner. I changed one pick of two…" |
 | 9 | Point of You | "You learn to judge by judging." |
 
 - A recording holds on its last frame. The small ring at the top right fills as it plays and turns lilac when it's done. You can press on before it ends.
