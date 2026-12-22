@@ -52,6 +52,10 @@ export interface Verdict {
   /** False when the call flipped after the projects swapped places, so the code set it to "even". */
   stable: boolean;
   source: Source;
+  /** True when the Judge triggered targeted advocate cross-examination for this criterion. */
+  crossExamined?: boolean;
+  /** The targeted question posed by the Judge during cross-examination, if triggered. */
+  followUpQuestion?: string;
 }
 
 export interface Hearing {

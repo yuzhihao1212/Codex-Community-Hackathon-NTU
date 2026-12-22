@@ -2,6 +2,20 @@
 
 Newest first. One entry per change that alters behaviour, the interface, data or the process.
 
+## 2026-12-22 · Modular Multi-Agent Engine on `@openai/agents` with Judge Cross-Examination
+- **From → to:** monolithic `lib/pipeline.ts` with raw `completeJson` calls, blind retries, whole-round fallback, and a Judge lacking the brief → modular `lib/agents/` (`runner`, `criteria`, `advocate`, `rebuttal`, `judge`) powered by `@openai/agents` + Zod strict `outputType` + `OutputGuardrail`, with `lib/pipeline.ts` kept as a thin 4-function facade.
+- **Why:** decided in chat on 22 Dec to align with the Codex Community Hackathon, make the agent layer independently maintainable, and fix five concrete reliability gaps before running live AI.
+- **Problems solved:**
+  - `statesAGrade` previously rejected factual project percentages/ratios (e.g. `40% faster`, `14/20 students`) while missing letter grades (`A+`) and `"overall winner"` wording.
+  - Judge lacked the original `brief` and advocate concessions, placed `upper_hand` before `reason`, lacked low-temperature stabilization, and risked leaking `"Project 1"` / `"Project 2"` slot labels.
+  - One malformed verdict criterion previously downgraded the entire round to `fallback`; retries gave no failure feedback.
+  - Flipped criteria immediately discarded nuance instead of testing whether a targeted evidence follow-up resolves the ambiguity.
+- **Why this way:** `@openai/agents` + `OpenAIChatCompletionsModel` stays inside the single Next.js app (no extra Python service to deploy), keeps all network calls gated through `lib/llm.ts` (preserving `fakeMode`, `dailyCallCap`, timeout, and `fetch`-stubbed tests), supports optional role-based routing (`LLM_JUDGE_MODEL`) so Judge calls can use a stronger model while Advocates stay fast, adds an explicit anti-length-bias rule, and supports `LLM_RESPONSE_FORMAT=json_object` for non-strict OpenAI-compatible endpoints. Cross-examination is bounded to at most 1 round on at most 2 flipped criteria (toggleable via `JUDGE_CROSS_EXAMINE=false`).
+- **Trade-offs:** adds `@openai/agents` and `zod` dependencies; when criteria flip under live AI with cross-examination enabled, extra calls run (1 questioner + 2 parallel follow-ups + 2 parallel swapped re-judges on disputed criteria only).
+- **Risks to watch:** live latency if a slow model triggers both repair retries and cross-examination under Netlify's 60 s limit; can be bounded immediately with `JUDGE_CROSS_EXAMINE=false` or a fast model.
+- **Verified:** 34/34 tests pass (6 new tests covering Repair Retry on leaked `"Project 1"`, Adaptive Cross-Examination resolving a flipped criterion, per-criterion partial fallback, `LLM_JUDGE_MODEL` role-based routing, metric-safe grade checks, and CJK quotes), `tsc --noEmit`, `eslint`, and `next build` all pass. Live benchmark on `gpt-5.4` (`gpt-5.4-2026-03-05`) via `npm run eval:agents` across 4 scenarios / 13 criteria (sample balance, metrics + prompt injection, length bias, and evenly matched strong pair) achieved 97.9% quote survival (47/48, with 1 altered quote caught and dropped by `quoteIsIn`), 100% Judge stability (13/13), 2/2 cross-examination resolutions, 3/3 length-bias resistance (`BusPing` over verbose `HyperCampus Nexus`), 0/13 fallbacks, 4/4 match with the hand-written sample baseline, and step latency 2.8–13.6 s. Also verified end-to-end in the browser (`FAKE_AI=false`) across student judging, live 3-round hearing, professor blind review, and 3-voice reveal. Architecture and methodology documented in `docs/agent-architecture.md`.
+- **Status:** merged with latest `main` on branch `agents-openai-sdk`, PR #3 ready for final commit & merge.
+
 ## 2026-12-22 · The Pitch Is About the Student, Not a Judging Copilot
 - **From → to:** a teammate's two-minute script pitching "Counterpart, a judging copilot for close hackathon finals", where a panel uses it to choose between finalists → `docs/demo-script.md`, which pitches Point of You to the same room: the student judges first, the AI's chips land on the board, a professor answers blind, and the close is "no grade, no winner".
 - **Why:** decided in chat on 22 Dec, after the draft was read against the thesis, the product rules and the screens. The teammate who wrote the draft hasn't agreed to the rewrite yet.
@@ -111,6 +125,7 @@ Newest first. One entry per change that alters behaviour, the interface, data or
 - **Risks to watch:** long-lived branches drifting apart (this repo has all its styling in one `app/globals.css`). If a PR breaks `main`, add a CI check that runs the tests and require it.
 - **Verified:** the ruleset reads back as active on `main` through the GitHub API, with zero bypass actors. Not tested: an actual rejected push.
 - **Status:** live on GitHub (ruleset `30188431`). This log entry was committed in `58b821c`.
+>>>>>>> origin/main
 
 ## 2026-12-22 · A Hand-Written Sample Case for the Demo, No Deploy Today
 - **From → to:** fake mode built thin answers for every case, and the plan was to deploy with live AI → the sample case now gets a hearing written by hand, `npm run stage` holds each round for 1.5 s, and the demo runs from a laptop. The Netlify deploy and the live AI run are both put off.

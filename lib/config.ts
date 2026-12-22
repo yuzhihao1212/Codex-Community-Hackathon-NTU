@@ -27,11 +27,19 @@ export function fakeMode(): boolean {
   return process.env.FAKE_AI !== "false";
 }
 
+/** Adaptive cross-examination runs on flipped criteria unless explicitly turned off. */
+export function crossExamineEnabled(): boolean {
+  return process.env.JUDGE_CROSS_EXAMINE !== "false";
+}
+
 export function llmSettings() {
+  const model = process.env.LLM_MODEL ?? "";
   return {
     apiKey: process.env.LLM_API_KEY ?? "",
     baseUrl: (process.env.LLM_BASE_URL ?? "https://api.openai.com/v1").replace(/\/$/, ""),
-    model: process.env.LLM_MODEL ?? "",
+    model,
+    judgeModel: (process.env.LLM_JUDGE_MODEL ?? "").trim() || model,
     dailyCallCap: Number(process.env.LLM_DAILY_CALL_CAP ?? 400),
+    responseFormat: process.env.LLM_RESPONSE_FORMAT === "json_object" ? ("json_object" as const) : ("json_schema" as const),
   };
 }
