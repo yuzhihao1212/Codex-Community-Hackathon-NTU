@@ -20,6 +20,8 @@ export interface RepairRunOptions<TSchema extends z.ZodObject<z.ZodRawShape>, TD
    */
   parse: (output: z.infer<TSchema>) => { ok: true; value: TDomain } | { ok: false; issues: string[] };
   maxAttempts?: number;
+  /** Invoked when a guardrail or validation check triggers a repair retry. */
+  onRetry?: (attempt: number, issues: string[]) => void;
 }
 
 function attachRepairFeedback(jsonInput: string, issues: string[]): string {
@@ -69,11 +71,13 @@ export async function runAgentWithRepair<TSchema extends z.ZodObject<z.ZodRawSha
       if (parsed.ok) return parsed.value;
       repairIssues = parsed.issues;
       console.warn(`[agents] ${opts.name} attempt ${attempt} rejected: ${repairIssues.join("; ")}`);
+      if (attempt < maxAttempts) opts.onRetry?.(attempt, repairIssues);
     } catch (error) {
       if (error instanceof AiUnavailable) throw error;
       repairIssues = extractGuardrailIssues(error);
       const label = error instanceof Error ? error.name : "Error";
       console.warn(`[agents] ${opts.name} attempt ${attempt} failed (${label}): ${repairIssues.join("; ")}`);
+      if (attempt < maxAttempts) opts.onRetry?.(attempt, repairIssues);
     }
   }
   return null;

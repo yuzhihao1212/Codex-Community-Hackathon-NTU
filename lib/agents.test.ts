@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 import { HttpError, askFollowUp, createCase, runStep, savePicks } from "./cases.ts";
 import { quoteIsIn } from "./checks.ts";
+import { streamAnswer } from "./http.ts";
 import { SAMPLE_A, SAMPLE_B, SAMPLE_BRIEF } from "./sample.ts";
-import type { Case, Pick } from "./types.ts";
+import type { AgentProgressEvent, Case, Pick } from "./types.ts";
 
 process.env.STORE = "memory";
 const input = { brief: SAMPLE_BRIEF, a: SAMPLE_A, b: SAMPLE_B, mine: "a" };
@@ -426,4 +427,41 @@ test("live interactive cross-examination strips invented quotes and repairs guar
   assert.equal(sawJudgeRepair, true, "judge guardrail trip must trigger repair_feedback retry");
   assert.deepEqual(judgeModels, ["strong-judge", "strong-judge"]);
   assert.match(res.judgeNote, /privacy reason/);
+});
+
+test("SSE progress streaming emits ordered agent progress events and keeps JSON fallback compatible", async () => {
+  let c = await createCase(input);
+  c = await savePicks(c.id, { picks: allPicks(c, "a") });
+
+  const events: AgentProgressEvent[] = [];
+  for (const step of ["advocates", "rebuttals", "verdicts"]) {
+    c = await runStep(c.id, step, (ev) => events.push(ev));
+  }
+  assert.ok(events.length >= 6, "should emit progress across all three rounds");
+  assert.equal(events[events.length - 1].progress, 100);
+  assert.ok(events.some((e) => e.step === "advocates"));
+  assert.ok(events.some((e) => e.step === "rebuttals"));
+  assert.ok(events.some((e) => e.step === "verdicts"));
+
+  // Verify streamAnswer returns text/event-stream with progress + result frames when requested.
+  const sseReq = new Request("http://localhost/api/cases/x/ask", {
+    method: "POST",
+    headers: { accept: "text/event-stream" },
+  });
+  const sseRes = await streamAnswer(sseReq, async (emit) =>
+    askFollowUp(c.id, { criterionId: "C1", question: "Who interviewed real students at lunch?" }, emit),
+  );
+  assert.match(sseRes.headers.get("content-type") ?? "", /text\/event-stream/);
+  const sseBody = await sseRes.text();
+  assert.match(sseBody, /event: progress/);
+  assert.match(sseBody, /event: result/);
+
+  // And plain JSON when Accept is not text/event-stream.
+  const jsonReq = new Request("http://localhost/api/cases/x/ask", { method: "POST" });
+  const jsonRes = await streamAnswer(jsonReq, async (emit) =>
+    askFollowUp(c.id, { criterionId: "C1", question: "Who interviewed real students at lunch?" }, emit),
+  );
+  assert.match(jsonRes.headers.get("content-type") ?? "", /application\/json/);
+  const payload = (await jsonRes.json()) as { criterionId?: string };
+  assert.equal(payload.criterionId, "C1");
 });

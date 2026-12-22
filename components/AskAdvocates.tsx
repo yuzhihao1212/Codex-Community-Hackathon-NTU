@@ -5,8 +5,9 @@
 import { Loader2, MessageSquare } from "lucide-react";
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { api } from "@/components/api";
-import type { Criterion, FollowUpResult, Project, Side, Source } from "@/lib/types.ts";
+import { AgentProgress } from "@/components/AgentProgress";
+import { apiStream } from "@/components/api";
+import type { AgentProgressEvent, Criterion, FollowUpResult, Project, Side, Source } from "@/lib/types.ts";
 
 const SOURCE: Record<Source, string> = { ai: "AI", fake: "Sample answer", fallback: "Saved answer" };
 
@@ -17,6 +18,7 @@ export function AskAdvocates({ caseId, criterion, projects }: {
 }) {
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);
+  const [askEvents, setAskEvents] = useState<AgentProgressEvent[]>([]);
   const [error, setError] = useState("");
   const [history, setHistory] = useState<Record<string, FollowUpResult[]>>({});
 
@@ -30,18 +32,21 @@ export function AskAdvocates({ caseId, criterion, projects }: {
     const trimmed = text.trim();
     if (!trimmed || busy) return;
     setBusy(true);
+    setAskEvents([]);
     setError("");
     try {
-      const result = await api<FollowUpResult>(`/cases/${caseId}/ask`, {
-        criterionId: criterion.id,
-        question: trimmed,
-      });
+      const result = await apiStream<FollowUpResult>(
+        `/cases/${caseId}/ask`,
+        { criterionId: criterion.id, question: trimmed },
+        (ev) => setAskEvents((prev) => [...prev.slice(-8), ev]),
+      );
       setHistory((prev) => ({ ...prev, [criterion.id]: [result, ...(prev[criterion.id] ?? [])] }));
       setQuestion("");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong. Try again.");
     } finally {
       setBusy(false);
+      setAskEvents([]);
     }
   }
 
@@ -95,6 +100,7 @@ export function AskAdvocates({ caseId, criterion, projects }: {
         </button>
       </form>
 
+      {busy && <AgentProgress compact events={askEvents} fallbackLabel="Checking both projects" />}
       {error && <p className="error" role="alert" style={{ marginTop: 10 }}>{error}</p>}
 
       {items.map((item, idx) => (

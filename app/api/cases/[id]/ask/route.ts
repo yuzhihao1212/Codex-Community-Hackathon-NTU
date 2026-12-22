@@ -1,7 +1,8 @@
 import { askFollowUp } from "@/lib/cases.ts";
-import { answer, readBody } from "@/lib/http.ts";
+import { readBody, streamAnswer } from "@/lib/http.ts";
 
-/** Interactive cross-examination: { criterionId, question }. Only allowed after picks and verdicts exist. */
+/** Interactive cross-examination: { criterionId, question }. Supports SSE progress streaming. */
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  return answer(async () => askFollowUp((await params).id, await readBody(req)));
+  const { id } = await params;
+  return streamAnswer(req, async (emit) => askFollowUp(id, await readBody(req), emit));
 }

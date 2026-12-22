@@ -6,7 +6,7 @@ import { leaksInternalLabel, statesAGrade, unsafeText } from "../checks.ts";
 import { LIMITS, llmSettings } from "../config.ts";
 import { fakeFollowUp } from "../fake.ts";
 import { studentFollowUpJudgePrompt } from "../prompts.ts";
-import type { Case, Criterion, FollowUpResult, FollowUpSide, Side } from "../types.ts";
+import type { Case, Criterion, FollowUpResult, FollowUpSide, ProgressSink, Side } from "../types.ts";
 import { runAdvocateFollowUp } from "./advocate.ts";
 import { runAgentWithRepair } from "./runner.ts";
 
@@ -35,14 +35,38 @@ export async function runStudentFollowUpAgent(
   c: Case,
   criterion: Criterion,
   question: string,
+  onProgress?: ProgressSink,
 ): Promise<FollowUpResult> {
   const fallback = fakeFollowUp(c, criterion, question, "fallback");
   const qItem = [{ criterionId: criterion.id, criterionName: criterion.name, question }];
 
+  onProgress?.({
+    step: "ask",
+    agent: "Advocates",
+    detail: `Both advocates searching ${c.projects.a.title} and ${c.projects.b.title} for verbatim evidence`,
+    progress: 18,
+    kind: "start",
+  });
+
   // Step 1: Both advocates answer the student's question in parallel, quoting only their own text.
+  let answered = 0;
+  const trackAdv = (side: Side) => (list: Awaited<ReturnType<typeof runAdvocateFollowUp>>) => {
+    answered++;
+    const match = list.find((x) => x.criterionId === criterion.id);
+    const qCount = match?.quotes.length ?? 0;
+    onProgress?.({
+      step: "ask",
+      agent: `Advocate · ${c.projects[side].title}`,
+      detail: qCount ? `Found ${qCount} verified ${qCount === 1 ? "quote" : "quotes"}` : "Checked project text",
+      progress: answered === 1 ? 45 : 65,
+      kind: "done",
+    });
+    return list;
+  };
+
   const [resA, resB] = await Promise.all([
-    runAdvocateFollowUp(c, "a", qItem),
-    runAdvocateFollowUp(c, "b", qItem),
+    runAdvocateFollowUp(c, "a", qItem).then(trackAdv("a")),
+    runAdvocateFollowUp(c, "b", qItem).then(trackAdv("b")),
   ]);
 
   const toSide = (side: Side, list: typeof resA): FollowUpSide => {
@@ -74,6 +98,14 @@ export async function runStudentFollowUpAgent(
     { answer: advocates.b.answer, quotes: advocates.b.quotes },
   );
 
+  onProgress?.({
+    step: "ask",
+    agent: "Judge",
+    detail: "Synthesizing verified evidence from both sides",
+    progress: 78,
+    kind: "start",
+  });
+
   const note = await runAgentWithRepair({
     name: "JudgeFollowUpAgent",
     instructions: prompt.system,
@@ -82,6 +114,15 @@ export async function runStudentFollowUpAgent(
     model: llmSettings().judgeModel,
     temperature: 0.1,
     outputGuardrails: [createJudgeNoteGuardrail(titles)],
+    onRetry() {
+      onProgress?.({
+        step: "ask",
+        agent: "Guardrail",
+        detail: "Judge synthesis retrying plain-text and neutrality check",
+        progress: 88,
+        kind: "guardrail",
+      });
+    },
     parse(raw) {
       const text = raw.note.trim();
       const issues: string[] = [];
@@ -91,6 +132,14 @@ export async function runStudentFollowUpAgent(
       if (leaksInternalLabel(text, titles)) issues.push('note must not use "Project 1/2"');
       return issues.length ? { ok: false, issues } : { ok: true, value: text };
     },
+  });
+
+  onProgress?.({
+    step: "ask",
+    agent: "Judge",
+    detail: "Follow-up ready",
+    progress: 100,
+    kind: "done",
   });
 
   return {

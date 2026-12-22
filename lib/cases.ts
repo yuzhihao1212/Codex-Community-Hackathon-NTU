@@ -5,7 +5,7 @@ import { LIMITS } from "./config.ts";
 import { extractCriteria, runAdvocates, runFollowUp, runRebuttals, runVerdicts } from "./pipeline.ts";
 import { SAMPLE_REVIEW, isSampleCase } from "./sample-hearing.ts";
 import { getStore } from "./store.ts";
-import type { Case, FollowUpResult, Pick, Project, Review, Side, Step } from "./types.ts";
+import type { Case, FollowUpResult, Pick, ProgressSink, Project, Review, Side, Step } from "./types.ts";
 
 export class HttpError extends Error {
   status: number;
@@ -96,16 +96,16 @@ export async function saveSecondLook(id: string, body: Record<string, unknown>):
 const ORDER: Step[] = ["advocates", "rebuttals", "verdicts"];
 
 /** Runs one round of the hearing. Each round runs once; asking again returns what's stored. */
-export async function runStep(id: string, step: string): Promise<Case> {
+export async function runStep(id: string, step: string, onProgress?: ProgressSink): Promise<Case> {
   if (!ORDER.includes(step as Step)) throw new HttpError(404, "Unknown step.");
   const c = await load(id);
   if (!c.studentPicks) throw new HttpError(409, "Make your own picks first.");
   const before = ORDER[ORDER.indexOf(step as Step) - 1];
   if (before && !c.hearing[before]) throw new HttpError(409, `Run ${before} first.`);
   if (c.hearing[step as Step]) return c;
-  if (step === "advocates") c.hearing.advocates = await runAdvocates(c);
-  if (step === "rebuttals") c.hearing.rebuttals = await runRebuttals(c);
-  if (step === "verdicts") c.hearing.verdicts = await runVerdicts(c);
+  if (step === "advocates") c.hearing.advocates = await runAdvocates(c, onProgress);
+  if (step === "rebuttals") c.hearing.rebuttals = await runRebuttals(c, onProgress);
+  if (step === "verdicts") c.hearing.verdicts = await runVerdicts(c, onProgress);
   await getStore().put(c);
   return c;
 }
@@ -114,7 +114,11 @@ export async function runStep(id: string, step: string): Promise<Case> {
  * Interactive Cross-Examination: after the student has judged and heard both sides, they can ask
  * both advocates a targeted follow-up question on any criterion. Stateless so Blobs never race.
  */
-export async function askFollowUp(id: string, body: Record<string, unknown>): Promise<FollowUpResult> {
+export async function askFollowUp(
+  id: string,
+  body: Record<string, unknown>,
+  onProgress?: ProgressSink,
+): Promise<FollowUpResult> {
   const c = await load(id);
   if (!c.studentPicks) throw new HttpError(409, "Make your own picks first.");
   if (!c.hearing.verdicts) throw new HttpError(409, "Finish the initial hearing first.");
@@ -126,7 +130,7 @@ export async function askFollowUp(id: string, body: Record<string, unknown>): Pr
   if (question.length < 5) throw new HttpError(400, "Ask a question of at least 5 characters.");
   const bad = unsafeText(question, 240);
   if (bad) throw new HttpError(400, `Keep the question plain text (${bad}).`);
-  return runFollowUp(c, criterionId, question);
+  return runFollowUp(c, criterionId, question, onProgress);
 }
 
 /**
