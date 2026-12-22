@@ -1,6 +1,7 @@
 {
   "name": "counterpart",
   "version": "0.1.0",
+  "description": "Point of You: compare two projects against a brief. You judge first, AI argues both sides, and a professor can weigh in.",
   "private": true,
   "type": "module",
   "scripts": {

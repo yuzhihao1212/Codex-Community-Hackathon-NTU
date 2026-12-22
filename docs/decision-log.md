@@ -2,6 +2,26 @@
 
 Newest first. One entry per change that alters behaviour, the interface, data or the process.
 
+## 2026-12-22 · A Public Showcase Repo with No Code, Drafted
+- **From → to:** one private repo → a second folder beside it, `../PointOfYou-showcase`, holding a README, a LICENSE, the nine screenshots, the cover and the pipeline diagram. No code, no `AGENTS.md`, no decision log, no deck. It isn't a git repo yet and nothing is on GitHub.
+- **Why:** ZhiHao chose "Draft showcase repo" in chat on 22 Dec, after the README entry below offered it. It's what TriVerity has.
+- **Problem it solves:** the code repo is private, so there's nothing to link from a profile, a CV or a hackathon gallery.
+- **Why this way:** making this repo public lost: it would publish the code, the decision log and the stage notes in one step. The showcase README drops the run, API and deploy sections and adds a problem statement, a team table and a licence line.
+- **Trade-offs:** a public page with no code exposed. Costs: a second README to keep in step with this one, and 2.3 MB of screenshots copied by hand when they're retaken.
+- **Risks to watch:** the team table lists only the two names in the git history, with roles read off commit subjects, and the licence names "the Point of You team"; both need ZhiHao's check before it goes public. Its "Status of the Numbers" makes no claim about a live run, so it holds whichever branch ships.
+- **Verified:** every image the README links exists in the folder. Not checked: how it renders on GitHub.
+- **Status:** drafted, not a repo yet, not published. Updated the same day: ZhiHao gave the four members (Yu ZhiHao, Yuhao Zhu, Casey, Joyce) and asked for a licence that stops use without permission, so both repos now carry an all-rights-reserved `LICENSE` naming the four, and a Team section with names only. Roles were dropped because only two could be read from the git history. An open-source licence lost: each one grants use. Cost: nobody can build on it without asking, and GitHub's terms still let people view and fork a public repo.
+
+## 2026-12-22 · The README Becomes a Showcase Page
+- **From → to:** a text-only README that opened on a paragraph and went straight to the pipeline table → a README laid out like TriVerity's: a cover (`docs/screenshots/cover.svg`), the tagline and thesis, a made-up-data notice, a table of what the code holds to, six screenshots in a grid, a pipeline diagram (`docs/pipeline.svg`), "What It Won't Do", a repository layout, "What's Next" and "Built With". The run, stage, API and deploy sections keep their words. `scripts/screenshots.mjs` retakes the nine screenshots in `docs/screenshots/`. The API table gains the second-look call, and `package.json` gets a description.
+- **Why:** ZhiHao asked in chat on 22 Dec to polish the repo for showcase "similar like how TriVerity did".
+- **Problem it solves:** a visitor had to run the app to see it. Nothing on the repo's front page showed the board, the hearing or the professor's phone.
+- **Why this way:** the fresh judge's screenshots (14:38) lost: they predate the second look and the chip fixes. A cover shot from the pitch deck lost: it caught the snow mid-gather with no words, in a look that isn't the app's. A Mermaid diagram lost to a drawn SVG, which uses the app's own colours for you, the AI, a professor and code. A team section and a `LICENSE` were added later the same day; see the entry above. A separate public showcase repo with no code (what TriVerity has) is not made; that's ZhiHao's call.
+- **Trade-offs:** the front page now shows the product. Costs: 2.3 MB of PNGs in the repo, and screenshots that go stale when those screens change (about a minute to retake). The cover and diagram are SVGs set in Avenir Next, so off a Mac they fall back to another sans. The README is longer.
+- **Risks to watch:** the "How It Works" table and "Status of the Numbers" describe `ui-3d-studio`. `main` has PR #3's agent pipeline (a follow-up round, a reported live run), so both need rewriting when `main` is merged in, and the README will conflict there. Every screenshot is sample data; the notice under the title says so.
+- **Verified:** the nine screenshots were taken by the script from the app in fake mode and each was looked at; the cover and diagram were rendered and looked at. The three rules in the top table were matched to tests in `lib/checks.test.ts` and `lib/cases.test.ts`. Lint, types and 31 tests pass. No paid call. Not checked: how the README renders on GitHub (light and dark), and `next build` (the shared checkout had a dev server running on `.next`).
+- **Status:** built on `ui-3d-studio`, not committed.
+
 ## 2026-12-22 · The Deck's Backup Slides Follow the Merged Agent Pipeline
 - **From → to:** "How It Works" said a flipped call is simply dropped, and "What Is Real Today" listed a run against a real model under "Not Yet" → card 4 now says a flip gets one follow-up before it becomes too close to call, a live run on four test pairs moves to "Built and Tested", and "Not Yet" names repeat live runs and checking the AI's calls against a person's.
 - **Why:** PR #3 (merged to `main` 22 Dec) added the Judge's follow-up round and reports a live run on `gpt-5.4`. ZhiHao approved the slide update in chat after a read of that PR.

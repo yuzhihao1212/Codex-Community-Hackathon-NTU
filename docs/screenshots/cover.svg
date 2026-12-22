@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 480" font-family="'Avenir Next', Avenir, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>Point of You: you judge first, AI argues both sides, a professor can weigh in</title>
+  <defs><clipPath id="o"><circle cx="884" cy="240" r="150"/></clipPath></defs>
+  <rect width="1280" height="480" fill="#e9e8ec"/>
+  <rect x="40" y="40" width="1200" height="400" rx="28" fill="#fff"/>
+  <circle cx="884" cy="240" r="150" fill="#b69cff"/>
+  <circle cx="1034" cy="240" r="150" fill="#16151a"/>
+  <circle cx="1034" cy="240" r="150" fill="#fff" clip-path="url(#o)"/>
+  <circle cx="959" cy="240" r="36" fill="#fff" stroke="#16151a" stroke-width="20"/>
+  <text x="104" y="206" font-size="76" font-weight="700" fill="#16151a" letter-spacing="-1.500">Point of You</text>
+  <text x="106" y="262" font-size="27" fill="#16151a">You judge first. AI argues both sides.</text>
+  <text x="106" y="298" font-size="27" fill="#5b5963">A professor can weigh in.</text>
+  <text x="106" y="376" font-size="16" fill="#5b5963">Codex Community Hackathon, Singapore · 22 Dec 2026</text>
+</svg>
