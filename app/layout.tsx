@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./studio.css";
 
 // Fonts come from the system (Avenir Next on a Mac), so the page needs no network to look right.
 export const metadata: Metadata = {

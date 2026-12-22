@@ -2,7 +2,9 @@
 
 // The board: one row per criterion, one column per answer. Each voice puts a token where it stands,
 // so agreement and disagreement show as tokens sitting together or apart.
+import dynamic from "next/dynamic";
 import { Sprite } from "@/components/Festive";
+import { use3D } from "@/components/three/use3d";
 import type { Criterion, Hearing, Pick, Project, Side } from "@/lib/types.ts";
 
 export type Token = {
@@ -30,7 +32,7 @@ export function aiToken(hearing: Hearing): Token[] {
   }];
 }
 
-export function Board({ criteria, projects, tokens, selected, onSelect, onPick, missing = [], legend = true }: {
+export type BoardProps = {
   criteria: Criterion[];
   projects: Record<Side, Project>;
   tokens: Token[];
@@ -40,7 +42,35 @@ export function Board({ criteria, projects, tokens, selected, onSelect, onPick, 
   onPick?: (criterionId: string, pick: Pick) => void;
   missing?: string[];
   legend?: boolean;
-}) {
+};
+
+// The 3D board and its library load only where they'll be drawn, so the professor's phone never fetches them.
+const Board3D = dynamic(() => import("@/components/Board3D"), { ssr: false, loading: () => <div className="scene board3d" /> });
+
+function Legend({ tokens }: { tokens: Token[] }) {
+  return (
+    <ul className="legend" aria-label="Who is who">
+      {tokens.map((t) => (
+        <li key={t.id}><span className={`tok still ${t.kind === "you" ? "" : t.kind}`}>{t.label}</span>{t.name}</li>
+      ))}
+    </ul>
+  );
+}
+
+/** The board. A wide window that can draw it gets the 3D one; a phone, or anyone who asks for less motion, gets the flat one. */
+export function Board(props: BoardProps) {
+  const three = use3D();
+  if (three === null) return <div className="scene board3d" />;
+  if (!three) return <FlatBoard {...props} />;
+  return (
+    <div className="board">
+      <Board3D {...props} />
+      {props.legend !== false && props.tokens.length > 1 && <Legend tokens={props.tokens} />}
+    </div>
+  );
+}
+
+function FlatBoard({ criteria, projects, tokens, selected, onSelect, onPick, missing = [], legend = true }: BoardProps) {
   const column = (pick: Pick) => (pick === "even" ? "Too close" : projects[pick].title);
 
   return (
@@ -80,13 +110,7 @@ export function Board({ criteria, projects, tokens, selected, onSelect, onPick, 
           </div>
         );
       })}
-      {legend && tokens.length > 1 && (
-        <ul className="legend" aria-label="Who is who">
-          {tokens.map((t) => (
-            <li key={t.id}><span className={`tok still ${t.kind === "you" ? "" : t.kind}`}>{t.label}</span>{t.name}</li>
-          ))}
-        </ul>
-      )}
+      {legend && tokens.length > 1 && <Legend tokens={tokens} />}
     </div>
   );
 }
@@ -126,7 +150,7 @@ export function Detail({ criterion, projects, hearing, mine, festive }: {
 
   return (
     <section className="detail" aria-label={`What was said about ${criterion.name}`} aria-live="polite">
-      <div className="sides">{side("a")}{side("b")}</div>
+      <div className="sides" key={`sides-${criterion.id}`}>{side("a")}{side("b")}</div>
       {verdict && (
         <div className="call" key={criterion.id}>
           <span className="tok ai" title={SOURCE[verdict.source]}>AI</span>
