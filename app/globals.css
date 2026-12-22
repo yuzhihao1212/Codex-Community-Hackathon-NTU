@@ -222,6 +222,24 @@ button.cell:hover .slot { border-color: var(--ink); transform: scale(1.08); }
 .steps-list .n { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; font-size: 13px; font-weight: 700; }
 .steps-list .crit { font-size: 13px; color: var(--soft); }
 
+.reflection { margin-bottom: 20px; overflow-wrap: anywhere; }
+.reflect-row, .reflect-picks { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.reflect-row { justify-content: space-between; }
+.reflect-picks { margin: 12px 0; font-size: 15px; gap: 8px 28px; }
+.reflection select {
+  font: inherit; font-size: 15px; font-weight: 600; color: var(--ink); max-width: 100%;
+  padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper);
+}
+.reflection .choices { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.reflection details, .reflect-note { margin: 16px 0; }
+.reflection summary { cursor: pointer; font-size: 14px; font-weight: 600; }
+.reflection .grid2 { margin-top: 12px; }
+.reflection h3, .reflection [role="alert"] { margin-bottom: 8px; }
+.reflect-note { white-space: pre-wrap; }
+@media (max-width: 720px) {
+  .reflection .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 /* The professor's page. */
 .choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
 .choice { background: var(--paper); border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 8px; font-weight: 600; font-size: 14px; line-height: 1.2; transition: transform 0.12s; }

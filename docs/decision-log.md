@@ -2,6 +2,12 @@
 
 Newest first. One entry per change that alters behaviour, the interface, data or the process.
 
+## 2026-12-22 · Revisit a judgement in Next steps
+- **Decision.** The student can revisit any criterion after the hearing. Start with the open row, show the original pick and let them reread quotes. They can keep or change their pick, call it too close or ask for more evidence. Saving requires a reason. Reflection is optional.
+- **Why.** A better explanation matters even when the pick stays the same. Keeping this on step four preserves the original board and makes the professor optional.
+- **Storage.** Save one editable note per case and criterion in sessionStorage. A refresh in this tab keeps saved notes. Closing the tab normally clears them. Unsaved edits disappear when leaving Next steps. No model, API or reviewer receives the note.
+- **Checked.** Local sample with all four choices, edit, cancel, refresh, original picks, reviewer separation and a 375 px viewport. Storage is browser-local and does not sync across devices.
+
 ## 2026-12-22 · The Pitch Is About the Student, Not a Judging Copilot
 - **From → to:** a teammate's two-minute script pitching "Counterpart, a judging copilot for close hackathon finals", where a panel uses it to choose between finalists → `docs/demo-script.md`, which pitches Point of You to the same room: the student judges first, the AI's chips land on the board, a professor answers blind, and the close is "no grade, no winner".
 - **Why:** decided in chat on 22 Dec, after the draft was read against the thesis, the product rules and the screens. The teammate who wrote the draft hasn't agreed to the rewrite yet.

@@ -7,6 +7,7 @@ import Link from "next/link";
 import QRCode from "qrcode";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/components/api";
+import { Reflection } from "@/components/Reflection";
 import { Board, Detail, aiToken, initials } from "@/components/Board";
 import type { Token } from "@/components/Board";
 import { FESTIVE, Sprite } from "@/components/Festive";
@@ -234,6 +235,7 @@ export function CaseView({ id }: { id: string }) {
 
       {at === 4 && verdicts && (
         <>
+          <Reflection key={c.id} data={c} initialId={selected.id} />
           {sides.map((side) => (
             <section className="section" key={side} style={{ marginTop: 8 }}>
               <h2>For {c.projects[side].title}</h2>
