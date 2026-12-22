@@ -2,6 +2,16 @@
 
 Newest first. One entry per change that alters behaviour, the interface, data or the process.
 
+## 2026-12-22 · Two Deck Recordings Redone for PR #5's Screens
+- **From → to:** the deck's `call` and `differ` recordings predated PR #5 → both are re-recorded from `ui-3d-studio` with `main` merged in: the hearing's wait now shows the progress bar and step feed, and the detail panel shows the "Test the evidence" question box. `prof` (15:42) and `next` (14:52) are unchanged. `record/rec.mjs` now also discards a kept clip recorded under 20 frames a second.
+- **Why:** ZhiHao asked in chat for the stale clips to be re-recorded once PR #5 was integrated.
+- **Problem it solves:** the pitch would have shown a wait screen and a detail panel the merged app no longer has.
+- **Why this way:** the merge is ZhiHao's to run and wasn't in the checkout yet, so the recorder ran against a scratch copy of the exact merged tree that passed types, 40 tests, lint and build, in fake mode on its own port. `next` was tried again and came out at 12 frames a second while another session rendered video, so the smooth older clip stays. The frame-rate check exists because that choppy take passed the length check and had to be put back by hand.
+- **Trade-offs:** the old `next` clip opens without the question box that now sits above the second look, for about its first three seconds. The deck holds clips from three takes. Recordings run 75 s of the 120 s slot (21.9, 16.8, 19.6, 16.7), up from 71.5 s.
+- **Risks to watch:** the recorded wait shows PR #5's bar, percentage and feed, which the one-loader rule in `AGENTS.md` doesn't allow; if the team goes back to the single loader, `call` needs one more take. If the merge lands with anything different from the tested tree, re-record. In `differ`, the question box is cut by the bottom edge of the frame.
+- **Verified:** fake mode only, no paid call. Eight frames from the two new clips checked by eye. Rebuilt deck walked in headless Chrome: nine presses, four recordings load and play, no page errors. Not rehearsed against speech.
+- **Status:** built, not committed.
+
 ## 2026-12-22 · A Happy Path for Judges in the README
 - **From → to:** the README gave four commands and a stage paragraph written for a presenter → a section, "Try It Yourself in Five Minutes", placed straight after the screenshots: clone, install, run, then ten numbered presses through the sample with what each should show, three things worth trying, and a way out if something looks off. "Run It" now points to it. `scripts/screenshots.mjs` takes `OUT=<folder>`, so the path can be walked without replacing the README's screenshots.
 - **Why:** ZhiHao asked in chat on 22 Dec for a clear happy path judges can follow on their own.
