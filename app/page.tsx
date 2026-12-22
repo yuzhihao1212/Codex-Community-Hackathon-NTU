@@ -7,9 +7,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/components/api";
 import { DemoFill } from "@/components/DemoFill";
-import { FESTIVE, Sprite, TreeAndGift } from "@/components/Festive";
+import { Sprite, TreeAndGift } from "@/components/Festive";
 import { Shell } from "@/components/Shell";
-import { ThinkingIcon } from "@/components/Thinking";
+import { Thinking } from "@/components/Thinking";
 import type { Case, Project, Side } from "@/lib/types.ts";
 
 type Draft = { brief: string; a: Project; b: Project };
@@ -204,7 +204,7 @@ export default function Start() {
       <div className={files ? "foot unveil" : "foot veil"}>
         <span className="foot-left"><TreeAndGift />{error && <span className="error" role="alert">{error}</span>}</span>
         <button type="button" className="btn" aria-busy={busy} onClick={compare}>
-          {busy ? <>{FESTIVE && <ThinkingIcon kind="read" />}Reading the brief</> : "Compare projects"}
+          {busy ? <><Thinking size={20} />Reading the brief</> : "Compare projects"}
         </button>
       </div>
     </Shell>

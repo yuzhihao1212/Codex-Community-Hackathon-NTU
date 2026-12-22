@@ -4,18 +4,15 @@
 // each puts down a quote, each answers the other, then the AI's chip lands beside yours.
 // A line stays until the student presses Next, so it can be read at their own pace. Its key words then
 // leave the line and collect under the advocate who said them, so nothing read is lost.
-import { Check, Loader2 } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { FESTIVE } from "@/components/Festive";
-import { ThinkingIcon } from "@/components/Thinking";
-import type { ThinkingKind } from "@/components/Thinking";
+import { Thinking } from "@/components/Thinking";
 import type { Case, Pick, Side, Step } from "@/lib/types.ts";
 
-export const ROUNDS: { step: Step; kind: ThinkingKind; doing: string }[] = [
-  { step: "advocates", kind: "argue", doing: "Two advocates read the projects" },
-  { step: "rebuttals", kind: "reply", doing: "Each answers the other" },
-  { step: "verdicts", kind: "weigh", doing: "Compare twice, in swapped order" },
+export const ROUNDS: { step: Step; doing: string }[] = [
+  { step: "advocates", doing: "Two advocates read the projects" },
+  { step: "rebuttals", doing: "Each answers the other" },
+  { step: "verdicts", doing: "Compare twice, in swapped order" },
 ];
 const SOURCE = { ai: "AI", fake: "Sample answer", fallback: "Saved answer" } as const;
 /** Who speaks on each beat. The fifth beat is the AI's call. */
@@ -99,7 +96,8 @@ export function Rounds({ c, stuck, onEnd }: {
   const criterion = c.criteria.find((x) => x.id === led?.criterionId) ?? c.criteria[0];
   const verdict = verdicts?.find((v) => v.criterionId === criterion.id);
   const speaker = beat < 0 ? null : SPEAKER[beat];
-  const round = beat < 2 ? 0 : beat < 4 ? 1 : 2;
+  /** The round the AI hasn't brought back yet. Nothing, once all three are here or one has failed. */
+  const working = stuck ? undefined : ROUNDS.find(({ step }) => !c.hearing[step]);
   /** The next line is here, or this was the last one. Until then Next waits for the round to come back. */
   const canGo = beat >= 0 && (beat === 4 || beat + 1 < ready);
 
@@ -168,20 +166,10 @@ export function Rounds({ c, stuck, onEnd }: {
 
   return (
     <>
-      <ol className="rounds">
-        {ROUNDS.map(({ step, kind, doing }, i) => (
-          <li key={step} className={i < round ? "done" : i === round ? "doing" : "waiting"}>
-            <span className="mark">
-              {/* Each round has its own small loader. It moves only while the AI is working on that round. */}
-              {i < round ? <Check size={16} aria-label="Done" />
-                : FESTIVE ? <ThinkingIcon kind={kind} size={24}
-                    live={!stuck && !c.hearing[step] && (i === 0 || Boolean(c.hearing[ROUNDS[i - 1].step]))} />
-                : i === round && !c.hearing[step] && !stuck ? <Loader2 size={16} className="spin" aria-label="Working" /> : null}
-            </span>
-            {doing}
-          </li>
-        ))}
-      </ol>
+      {/* One line: the round the AI is on. It goes when the last round is back, or when a round failed. */}
+      <p className="rounds" role="status">
+        {working && <><Thinking size={26} />{working.doing}</>}
+      </p>
       <div className={speaker ? "spar talking" : "spar"} ref={stage}>
         {(["a", "b"] as Side[]).map((side) => (
           <div className={`spar-who ${side}${speaker === side ? " on" : ""}`} key={side}>

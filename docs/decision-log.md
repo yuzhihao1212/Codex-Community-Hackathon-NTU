@@ -2,6 +2,16 @@
 
 Newest first. One entry per change that alters behaviour, the interface, data or the process.
 
+## 2026-12-22 · One Loader: The Logo, Taken Apart
+- **From → to:** five Christmas line drawings (one per kind of AI work), three of them in a row of circles above the hearing that ticked off each round. Now one loader everywhere: the logo's lilac disc, black disc and ring spin as three dots, then close into the mark. The hearing shows it beside one line naming the round the AI is on; the line goes when the last round is back. Step 1's button uses the same loader.
+- **Why:** ZhiHao asked in chat on 22 Dec to simplify the loading animation "like OtherWise", then for "3 dots morphing and spinning", and picked this from two mockups.
+- **Problem it solves:** the row of rounds was a second stepper under the real one, and each drawing had to be learnt. OtherWise waits with one pulsing dot and one line.
+- **Why this way:** a single pulsing dot (OtherWise's own) and three small dots in a row were mocked up first and passed over for something with more character. Three ink dots that orbit and merge lost to this: it could be any app's spinner, while these three shapes are what the AI is reading.
+- **Trade-offs:** about 45 fewer lines, and one loader to keep where there were five. The cost: a student no longer sees "Compare twice, in swapped order" until that round starts, and nothing ticks off the rounds that are done. One cycle is 3 s, so a short wait shows only part of it. Lilac now appears in a loader, where the old rule kept loaders in ink; it still means your project.
+- **Risks to watch:** at 20 px in the button the ring is under 6 px across; if it reads as a smudge, use a plainer loader there. The pitch deck's recordings still show the old row of circles until they're recorded again.
+- **Verified:** in the browser on fake data (`npm run stage`, each round held 1.5 s) at 1280 px: step 1's button showed the loader beside "Reading the brief"; on the hearing the line read "Two advocates read the projects", "Each answers the other", "Compare twice, in swapped order" at 0, 1.5 and 3 s and was gone at 4.6 s, and the stage below never moved. No console errors. Lint, types and 31 tests pass. Not checked: a failed round, reduced motion, Safari or Firefox, a real phone, a live case.
+- **Status:** built on `ui-3d-studio`, not committed. Mockups were shown in chat.
+
 ## 2026-12-22 · A Second Look: Keep or Change Your Pick After the Hearing
 - **From → to:** picks were final and step 4 was a to-do list. Now, on each row where the AI saw it differently, step 3 ends with a card: the quote against your pick, and "Keep" or "Change to". Step 4 opens with "You changed 1 of 2 picks after hearing both sides" and the quote behind each change. The first picks are stored untouched beside the final ones (`finalPicks`).
 - **Why:** the fresh judge's hardest question was what shows students judge better afterwards; nothing recorded a changed mind. ZhiHao chose a card per row over moving the chip on the board (chat, 22 Dec).

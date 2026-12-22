@@ -46,11 +46,9 @@
 /* Each thing arrives when its step does. Sprites sit on some of these cards, so they slide and never turn. */
 @keyframes arrive { from { opacity: 0; transform: translateY(18px); } }
 @keyframes land { from { transform: translateY(-16px) scale(0.6); } }
-@keyframes turn { from { transform: perspective(240px) rotateY(180deg); background: var(--accent); border-color: var(--accent); } }
 @keyframes swing { from { opacity: 0; transform: perspective(1400px) rotateY(-40deg) translateX(90px); } }
 @keyframes show { from { opacity: 0; } }
 .stepper .now .n { animation: land 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
-.rounds .done .mark { animation: turn 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
 .docs .card, .detail .sides .card, .detail .call, .steps-list li, .section .card { animation: arrive 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
 .docs .card:nth-child(2), .detail .sides .card:nth-child(2), .steps-list li:nth-child(2) { animation-delay: 0.07s; }
 .detail .call, .steps-list li:nth-child(3) { animation-delay: 0.14s; }
