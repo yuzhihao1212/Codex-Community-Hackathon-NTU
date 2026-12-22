@@ -1,4 +1,4 @@
-# Counterpart: Rules for Coding Agents
+# Point of You: Rules for Coding Agents
 
 Read `README.md` first for what the product does and how the pipeline runs.
 
@@ -39,10 +39,11 @@ Check every screen, prompt and label against these before calling it done.
 - One ink, one accent and soft greys, set once as CSS variables in `app/globals.css`: `--ink`, `--soft`, `--line`, `--wash`, `--stage`, `--accent`, `--accent-wash`. No second accent, no gradients, no shadows.
 - The accent means "you": your tokens, your project's dot, the step you're on, the answer you pressed. Its pale wash sits behind words quoted from a project. Black is the AI and the other project. An outlined token is a professor.
 - One typeface, the system stack that starts with Avenir Next. No web fonts, so the page looks right with no network.
-- One job per screen, in five steps: Files, Your call, Both sides, Professor, Next steps. The stepper in `Shell` shows where you are.
+- One job per screen, in five steps: Files, Your call, Both sides, Professor, Next steps. The stepper in `Shell` shows where you are. Before step 1 the start page shows the logo as a menu.
 - Agreement is shown by position: tokens on the board sit together or apart. Don't add a sentence that says who agreed with whom.
 - Rounded cards (16 px), rounded buttons (12 px), round tokens and drop circles.
-- Motion answers an action: a token pops in when a voice answers, the phone rises when you ask a professor. Nothing moves by itself. `prefers-reduced-motion` turns it all off.
+- Motion answers an action: a token pops in when a voice answers, the phone rises when you ask a professor. Nothing moves by itself, with one exception: the logo opens into the menu once a visit. `prefers-reduced-motion` turns it all off.
+- The logo is two discs and a ring (`components/Logo.tsx`, `app/icon.svg`): lilac is your project, black is the other one, the ring is the brief. The start page draws the same shapes at full size, where each is a button, so change the two together.
 - Icons come from one outline set (Lucide). Never use emoji as icons.
 - Christmas pixel art lives in `components/Festive.tsx` and is the one place other colours are allowed. It's decoration only (`aria-hidden`, no meaning), each step gets one detail of its own (don't repeat a sprite across a screen), each sprite sits on the thing it decorates, and it's never rotated or scaled by a fraction. Nothing moves. Set `FESTIVE` to `false` to remove all of it.
 - Let the layout explain itself. Don't add helper text that repeats what a control already shows.
@@ -68,7 +69,7 @@ Check every screen, prompt and label against these before calling it done.
 
 - `components/Shell.tsx`: the window, the wordmark, the five-step stepper, and the slot beside the window for the phone.
 - `components/Board.tsx`: `Board` (one row per criterion, one column per answer, a token per voice) and `Detail` (both advocates' quotes and the AI's call for one criterion). The student's and the professor's pages both use them.
-- `app/page.tsx`: step 1, the three drop circles. `app/case/[id]/CaseView.tsx`: steps 2 to 5. `app/review/[key]/ReviewView.tsx`: the professor's page.
+- `app/page.tsx`: the logo menu, then step 1. The menu's two discs and ring are the same three buttons as step 1's drop circles; the `.zone` class (`intro`, `menu`, `files`) moves them. `app/case/[id]/CaseView.tsx`: steps 2 to 5. `app/review/[key]/ReviewView.tsx`: the professor's page.
 - On step 4 the professor's real page runs in a phone frame beside the board (an `iframe` of `/review/:key`), so one screen shows both people.
 - All styling is in `app/globals.css`. There are no CSS modules and no Tailwind.
 

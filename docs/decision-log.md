@@ -2,6 +2,26 @@
 
 Newest first. One entry per change that alters behaviour, the interface, data or the process.
 
+## 2026-12-22 · The Logo Is the Menu: Two Discs and a Ring
+- **From → to:** the word "counterpart" in the bar, no favicon, and a start page that opened on step 1 with "Try the sample" in the bar → a mark of two overlapping discs and a ring (`components/Logo.tsx`, `app/icon.svg`). The start page opens on that mark at full size as a menu: the lilac disc is "New comparison", the black disc is "Try the sample", and the ring reopens the last case this browser made (it's inert when there is none). "New comparison" pulls the shapes apart into step 1's three circles; pressing the logo in the bar puts them back. Once a visit the logo first shows small beside its name, then grows into the menu.
+- **Why:** asked for in chat on 22 Dec: a logo that animates and turns into a menu, the way OtherWise's does. Option B was picked in chat from two mockups.
+- **Problem it solves:** the app had no logo or favicon (it was on the README's not-built list), and the name was plain text.
+- **Why this way:** option A turned the three o's of the name into the three circles with no menu screen; it was the recommendation and lost to B, which is closer to OtherWise and a stronger symbol. The menu reuses step 1's three buttons and moves them with CSS, so nothing is measured in script or drawn twice.
+- **Trade-offs:** one more press before an empty step 1 (the sample path is still two presses). The sample button left the bar. About 60 lines of CSS and 50 of TSX. The last case is one id kept in this browser's `localStorage`. On phones the three circles now always share one row and are smaller (32% of the width, was 150 px).
+- **Risks to watch:** two overlapping circles is a common shape (Mastercard uses it in other colours) and no trademark search was done. The opening breaks "nothing moves by itself" once a visit; `AGENTS.md` now names that exception. The ring can point at a case that's gone, and then the case page shows its error. The 3D studio being mocked up for this screen would need the menu rebuilt.
+- **Verified:** in the browser in fake mode at 1211 px and 375 px: the opening, the menu, New comparison, back through the logo, Try the sample, Compare projects, and the ring reopening that case. No sideways scroll at 375 px, no console errors. Lint, types, 28 tests and a production build pass. Not checked: a real phone, Safari or Firefox, a screen reader, a full keyboard walk-through, and the reduced-motion path (read in code only). No live AI call was made.
+- **Status:** built on branch `ui-3d-studio`, not committed. Mockup shown in chat.
+
+## 2026-12-22 · Counterpart Becomes Point of You
+- **From → to:** Counterpart (a working name) → Point of You in the bar, the browser tab, the README and `AGENTS.md`. Internal names keep the old word: the package name, the Blobs store `counterpart` and the preview config.
+- **Why:** decided in chat on 22 Dec. The ask was a name that works the way OtherWise does.
+- **Problem it solves:** "Counterpart" says nothing about the student judging first.
+- **Why this way:** Standpoint was recommended first as the safer one-word mark. Beforehand, Foreword, Case in Point, Your Call, Likewise, Counterpoint, POV, Viewpoint, Preview, Where You Stand and Eye to Eye were also offered. Point of You was picked because it puts the student at the centre.
+- **Trade-offs:** said aloud it sounds like "point of view", so the pun only lands in writing. Three words make a longer wordmark than one.
+- **Risks to watch:** a coaching-card brand called Points of You was recalled from memory and not checked; no domain or trademark search was done. Renaming the Blobs store later would orphan stored cases, which is why it was left.
+- **Verified:** a search shows the old name only in the internal names listed above. The tab title was seen in the browser.
+- **Status:** built on branch `ui-3d-studio`, not committed.
+
 ## 2026-12-22 · A Thesis Above the Product Rules
 - **From → to:** seven product rules with nothing written down that ties them together → one thesis at the top of `AGENTS.md`: "You learn to judge by judging. So your view goes first, and every other view is placed beside it, never over it." Three yes/no checks follow it (first, beside, never over). The seven rules are unchanged.
 - **Why:** asked for in chat on 22 Dec, after the name Point of You was picked, so the idea behind the name stays as a design rule and not only a label.

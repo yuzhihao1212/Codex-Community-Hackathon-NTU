@@ -1,4 +1,4 @@
-# Counterpart (Working Name)
+# Point of You
 
 **You judge first. AI argues both sides. A professor has the last word.**
 
@@ -97,7 +97,7 @@ Things to know before the demo:
 
 | Page | Who | What it does |
 |---|---|---|
-| `/` | Student | Step 1: fill three circles with your project, the brief and the other project |
+| `/` | Student | The logo as a menu (new comparison, the sample, your last case), then step 1: fill three circles with your project, the brief and the other project |
 | `/case/:id` | Student | Steps 2 to 5: judge each criterion, hear both sides, ask a professor, see what to do next |
 | `/review/:key` | Professor | Read both projects, pick and write feedback, then see the student's and the AI's view |
 
@@ -111,7 +111,6 @@ The look is one ink, one accent and soft greys, set in `app/globals.css`. Change
 
 - PDF and Word upload. The file picker reads `.txt` and `.md`; anything else is pasted.
 - Taking names out of uploaded work before the AI reads it.
-- A favicon and logo.
 
 ## Status of the Numbers
 

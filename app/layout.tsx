@@ -3,7 +3,7 @@ import "./globals.css";
 
 // Fonts come from the system (Avenir Next on a Mac), so the page needs no network to look right.
 export const metadata: Metadata = {
-  title: "Counterpart",
+  title: "Point of You",
   description: "Compare two projects against a brief. You judge first, AI argues both sides, a professor has the last word.",
 };
 

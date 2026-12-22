@@ -4,12 +4,19 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { FESTIVE, Sprite } from "@/components/Festive";
+import { Mark } from "@/components/Logo";
 
 const STEPS = ["Files", "Your call", "Both sides", "Professor", "Next steps"];
 
-export function Shell({ step, reach = 0, onStep, end, side, narrow, children }: {
+export function Shell({ step, stepsHidden, quiet, onHome, reach = 0, onStep, end, side, narrow, children }: {
   /** The step the person is on, 1 to 5. Leave out for pages outside the student's flow. */
   step?: number;
+  /** Keeps the stepper's room but hides it, so the start page doesn't jump when the menu opens into step 1. */
+  stepsHidden?: boolean;
+  /** Hides the logo in the bar while the start page shows it at full size. */
+  quiet?: boolean;
+  /** What pressing the logo does when the page is already the start page. */
+  onHome?: () => void;
   /** The furthest step they may jump to. Steps 1 and 2 are never revisited: picks are final. */
   reach?: number;
   onStep?: (step: number) => void;
@@ -23,9 +30,12 @@ export function Shell({ step, reach = 0, onStep, end, side, narrow, children }: 
     <div className="stage">
       <main className={narrow ? "window narrow" : "window"}>
         <header className="bar">
-          <Link href="/" className="wordmark">counterpart</Link>
+          <Link href="/" className={quiet ? "wordmark veil" : "wordmark unveil"}
+            onClick={onHome && ((e) => { e.preventDefault(); onHome(); })}>
+            <Mark />Point of You
+          </Link>
           {step && (
-            <ol className="stepper" aria-label="Steps">
+            <ol className={stepsHidden ? "stepper veil" : "stepper unveil"} aria-label="Steps">
               {STEPS.map((label, i) => {
                 const n = i + 1;
                 const state = n < step ? "done" : n === step ? "now" : "";
