@@ -2,6 +2,16 @@
 
 Newest first. One entry per change that alters behaviour, the interface, data or the process.
 
+## 2026-12-22 · A Live Sample Site on Google Cloud Run
+- **From → to:** no live link, and fake mode refused to run on any deployed site. Now a public demo runs on Cloud Run (`point-of-you`, Singapore) with sample answers. `SAMPLE_SITE=true` is the one setting that lets fake mode run in production; without it the refusal stands. New files: `Dockerfile`, `.dockerignore`, `.gcloudignore`.
+- **Why:** ZhiHao asked in chat on 22 Dec for a live link "via Google", and chose sample answers over live Gemini and the `misreadar-demo-1216` project.
+- **Problem it solves:** judges and teammates had nothing to open; the app ran only on a laptop.
+- **Why this way:** live Gemini lost for now: every comparison spends, anyone with the link could spend, and the pipeline has never run against a real model. Netlify, which the repo was built for, lost because the ask was Google. Cloud Run matched how OtherWise is hosted, with `gcloud` already set up.
+- **Trade-offs:** free to use and the same every time. Costs: a pasted project gets plain, canned arguments; cases live in the one instance's memory and vanish on a restart or redeploy; one always-warm instance is expected to cost a few dollars a month (not measured); the rule "fake never runs in production" now has an exception to guard.
+- **Risks to watch:** someone sets `SAMPLE_SITE=true` on a site meant for real answers; the screen would still say "Sample answers". A second instance would split the cases, so `--max-instances 1` must stay. Anyone with the link can make cases.
+- **Verified:** lint, types and 41 tests pass (one new test: only `SAMPLE_SITE=true` exactly opens fake mode in production, and every answer stays `source: "fake"`). The production build ran locally in sample mode and took one sample case through all three rounds. On the live link: the home page loads, a sample case ran through the API (each round about 1.7 s, all sources `fake`), and in the browser at 1280 px the hearing opened with the "Sample answers" label and no console errors. The upload was listed first: 76 files, no `.env.local`, no keys. No paid call was made. Not checked: the professor's phone flow on the live link, a real phone, a restart's effect on stored cases, the bill.
+- **Status:** deployed on 22 Dec as revision `point-of-you-00001-dsm` at https://point-of-you-z2xkzi2fna-as.a.run.app, built from `main` at `9904aad` plus this change. Built on branch `host-sample-answers`, not committed.
+
 ## 2026-12-22 · Live SSE Multi-Agent Progress Bar and Activity Feed
 - **From → to:** static one-line round label during waits (`Two advocates read the projects`, `Compare twice, in swapped order`) → real-time Server-Sent Events (SSE) progress streaming from the `@openai/agents` pipeline (`lib/http.ts`, `lib/agents/*.ts`) rendered by `components/AgentProgress.tsx` (using the existing `Thinking` loader, a flat lilac progress bar, and a compact live feed of active/completed agents, guardrail retries, and Judge cross-examination).
 - **Why:** requested in chat on 22 Dec so students aren't waiting blindly during 10–30 s live LLM hearings and can see explicit multi-agent orchestration (quote verification, swapped-order passes, guardrail auto-repairs, cross-examination) in real time.

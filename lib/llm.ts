@@ -4,17 +4,21 @@ import OpenAI from "openai";
 import { Agent, OpenAIChatCompletionsModel, Runner } from "@openai/agents";
 import type { OutputGuardrail } from "@openai/agents";
 import type { z } from "zod";
-import { fakeMode, llmSettings, llmTimeoutMs } from "./config.ts";
+import { fakeMode, llmSettings, llmTimeoutMs, sampleSite } from "./config.ts";
 
 let day = "";
 let callsToday = 0;
 
 export class AiUnavailable extends Error {}
 
-/** Fake answers are for building and testing. A deployed site must never serve them as real. */
+/**
+ * Fake answers are for building and testing. A deployed site must never serve them as real, so production
+ * refuses them. The one way in is SAMPLE_SITE=true: a demo site set up on purpose, where every answer is
+ * still labelled as a sample (`source: "fake"`).
+ */
 export function assertFakeAllowed(): void {
-  if (fakeMode() && process.env.NODE_ENV === "production") {
-    throw new AiUnavailable("Fake mode can't run in production. Set FAKE_AI=false and the LLM_ settings.");
+  if (fakeMode() && process.env.NODE_ENV === "production" && !sampleSite()) {
+    throw new AiUnavailable("Fake mode can't run in production. Set FAKE_AI=false and the LLM_ settings, or SAMPLE_SITE=true for a demo site.");
   }
 }
 

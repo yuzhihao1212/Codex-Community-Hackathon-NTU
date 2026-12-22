@@ -1,0 +1,11 @@
+# Keep keys, local data and everything the app doesn't need out of the image.
+.git
+.claude
+.env*
+!.env.example
+.data
+.next
+node_modules
+docs
+mockups
+*.tsbuildinfo

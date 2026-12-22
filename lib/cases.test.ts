@@ -17,6 +17,7 @@ afterEach(() => {
   process.env.FAKE_AI = "true";
   delete process.env.JUDGE_CROSS_EXAMINE;
   delete (process.env as Record<string, string | undefined>).NODE_ENV;
+  delete process.env.SAMPLE_SITE;
 });
 
 async function judged(): Promise<Case> {
@@ -106,6 +107,19 @@ test("the student's key doesn't open the professor's link, and a made-up review 
 test("fake mode refuses to run in production", async () => {
   (process.env as Record<string, string>).NODE_ENV = "production";
   await assert.rejects(createCase(input), AiUnavailable);
+});
+
+test("a sample site may run fake mode in production, only when SAMPLE_SITE is exactly true, and labels every answer", async () => {
+  (process.env as Record<string, string>).NODE_ENV = "production";
+  for (const almost of ["1", "TRUE", "yes", ""]) {
+    process.env.SAMPLE_SITE = almost;
+    await assert.rejects(createCase(input), AiUnavailable, `SAMPLE_SITE=${almost}`);
+  }
+  process.env.SAMPLE_SITE = "true";
+  let c = await judged();
+  for (const step of ["advocates", "rebuttals", "verdicts"]) c = await runStep(c.id, step);
+  for (const side of ["a", "b"] as const) assert.equal(c.hearing.advocates![side].source, "fake");
+  for (const v of c.hearing.verdicts!) assert.equal(v.source, "fake");
 });
 
 /** A stand-in model. It invents one quote per advocate and always favours whichever project is shown first. */

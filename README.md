@@ -153,6 +153,18 @@ Things to know before the demo:
 - Student work is stored on Netlify in the US, readable by anyone holding the link. There's no delete button yet; remove cases from the Netlify dashboard (Blobs → `counterpart`).
 - Deploy previews share the same store as the live site.
 
+### A Sample Site on Google Cloud Run
+
+The demo link runs on Cloud Run with sample answers: no key, no paid call, and every answer labelled as a sample. `Dockerfile` builds it; `SAMPLE_SITE=true` is what lets fake mode run on a hosted site.
+
+```bash
+gcloud run deploy point-of-you --source . --region asia-southeast1 --allow-unauthenticated --min-instances 1 --max-instances 1 --memory 512Mi --timeout 120 --set-env-vars SAMPLE_SITE=true,FAKE_DELAY_MS=1500
+```
+
+- Cases are kept as files inside the one running instance. They're gone after a redeploy or a restart, and a second instance wouldn't see them, so keep `--max-instances 1`.
+- Anyone holding the link can make a case. Don't paste real student work into it.
+- For a real model on Cloud Run, drop `SAMPLE_SITE`, set `FAKE_AI=false` and the `LLM_` values, and read the notes above first: the cases still won't outlive the instance.
+
 ## Repository Layout
 
 | Path | What's in it |

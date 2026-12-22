@@ -31,6 +31,7 @@ Check every screen, prompt and label against these before calling it done.
 ## Paid AI Calls
 
 - UI work, previews, screenshots and tests run in fake mode (`FAKE_AI` unset or `true`). Never set `FAKE_AI=false` to build a screen.
+- Fake mode refuses to run in production. The one exception is a demo site that sets `SAMPLE_SITE=true` on purpose: it answers with samples, labelled as samples, and never calls a model. Don't add another way in.
 - Only `lib/llm.ts` may call a model. Tests stub `fetch`; they never use a real key.
 - Never commit `.env.local` or any key.
 

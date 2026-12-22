@@ -1,0 +1,11 @@
+# What gcloud leaves out of the upload to Cloud Build. Same list as .dockerignore.
+.git
+.claude
+.env*
+!.env.example
+.data
+.next
+node_modules
+docs
+mockups
+*.tsbuildinfo

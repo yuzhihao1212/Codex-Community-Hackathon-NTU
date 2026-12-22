@@ -27,6 +27,14 @@ export function fakeMode(): boolean {
   return process.env.FAKE_AI !== "false";
 }
 
+/**
+ * A hosted demo that answers with labelled sample answers and never calls a model.
+ * Off unless SAMPLE_SITE is exactly "true", so a deployed site can't slip into fake mode by accident.
+ */
+export function sampleSite(): boolean {
+  return process.env.SAMPLE_SITE === "true";
+}
+
 /** Adaptive cross-examination runs on flipped criteria unless explicitly turned off. */
 export function crossExamineEnabled(): boolean {
   return process.env.JUDGE_CROSS_EXAMINE !== "false";
