@@ -1,0 +1,63 @@
+/* The 3D studio and the motion that goes with it. Kept apart from globals.css; colours still come from its variables.
+   The canvas draws the objects. Every word and every button is page text pinned on top of it. */
+.scene { position: relative; width: 100%; }
+/* The stage is larger than the room the scene takes in the page, so falling chips and soft shadows aren't cut off. */
+.scene-stage { position: absolute; inset: -100px -36px -30px; pointer-events: none; }
+.scene-stage .pin { pointer-events: auto; }
+.scene canvas { position: absolute; inset: 0; display: block; opacity: 0; transition: opacity 0.5s; }
+.scene[data-ready] canvas { opacity: 1; }
+.scene .pin { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform; }
+.scene[data-ready] .pin { opacity: 1; }
+
+/* The board. */
+.board3d { aspect-ratio: 2.2; margin: -18px 0 16px; }
+.board3d .head { translate: -50% -50%; font-weight: 700; white-space: nowrap; pointer-events: none; }
+.board3d .head.close { font-weight: 500; color: var(--soft); }
+.board3d .name { translate: 0 -50%; width: 31%; max-width: 310px; text-align: left; background: none; border: 0; border-radius: 10px; padding: 6px 8px; font-weight: 600; font-size: 15px; line-height: 1.25; }
+.board3d .name .desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: 400; font-size: 12.5px; line-height: 1.3; color: var(--soft); margin-top: 1px; }
+.board3d .name.sel { font-weight: 700; }
+.board3d .name.missing { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.board3d .cell { translate: -50% -50%; width: 13%; height: 9.5%; background: none; border: 0; border-radius: 14px; padding: 0; }
+
+/* The three orbs on the Files step. Each button is kept exactly over its orb. */
+.orbs3d { height: 340px; margin: 8px 0 72px; }
+.orbs3d .scene-stage { inset: -60px -36px -40px; }
+.scene .orb { border-radius: 50%; border: 0; padding: 0; background: none; display: grid; place-items: center; color: var(--ink); transition: opacity 0.2s; }
+.scene .orb.b { color: var(--paper); }
+.scene .orb > svg { transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.scene .orb:hover > svg { transform: scale(1.2); }
+.scene .orb.filled > svg { animation: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.orb-name { position: absolute; left: 50%; top: calc(100% + 58px); translate: -50% 0; width: max-content; max-width: 220px; text-align: center; font-weight: 700; font-size: 16px; line-height: 1.25; color: var(--ink); }
+.orb-name .words { display: block; font-weight: 500; font-size: 13px; color: var(--soft); }
+.scene .orb .drop-hat { left: 50%; top: -30px; margin-left: -35px; }
+.scene-stage.busy .orb { opacity: 0; pointer-events: none; }
+
+/* Buttons press like keys: a solid edge underneath that the button sinks into. */
+.window .btn { box-shadow: 0 4px 0 #000, 0 14px 18px -12px rgba(22, 21, 26, 0.55); transition: transform 0.12s, box-shadow 0.12s; }
+.window .btn:hover { transform: translateY(-1px); box-shadow: 0 5px 0 #000, 0 16px 20px -12px rgba(22, 21, 26, 0.55); }
+.window .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #000, 0 4px 8px -6px rgba(22, 21, 26, 0.5); }
+.window .btn.line { box-shadow: 0 4px 0 var(--line); }
+.window .btn.line:hover { box-shadow: 0 5px 0 var(--line); }
+.window .btn.line:active { box-shadow: 0 1px 0 var(--line); }
+.window .choice { box-shadow: 0 3px 0 var(--line); transition: transform 0.12s, box-shadow 0.12s; }
+.window .choice:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
+.window .choice[aria-pressed="true"] { box-shadow: 0 3px 0 #9279e6; animation: pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
+
+/* Each thing arrives when its step does. Sprites sit on some of these cards, so they slide and never turn. */
+@keyframes arrive { from { opacity: 0; transform: translateY(18px); } }
+@keyframes land { from { transform: translateY(-16px) scale(0.6); } }
+@keyframes turn { from { transform: perspective(240px) rotateY(180deg); background: var(--accent); border-color: var(--accent); } }
+@keyframes swing { from { opacity: 0; transform: perspective(1400px) rotateY(-40deg) translateX(90px); } }
+@keyframes show { from { opacity: 0; } }
+.stepper .now .n { animation: land 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.rounds .done .mark { animation: turn 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.docs .card, .detail .sides .card, .detail .call, .steps-list li, .section .card { animation: arrive 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.docs .card:nth-child(2), .detail .sides .card:nth-child(2), .steps-list li:nth-child(2) { animation-delay: 0.07s; }
+.detail .call, .steps-list li:nth-child(3) { animation-delay: 0.14s; }
+.steps-list li:nth-child(4) { animation-delay: 0.21s; }
+.steps-list li:nth-child(n + 5) { animation-delay: 0.28s; }
+.section .card { animation-delay: 0.3s; }
+/* The professor's phone swings in from the side. Its bow waits until the phone has stopped. */
+.stage .phone-body { animation: none; }
+.stage .phone-frame { transform-origin: left center; animation: swing 0.7s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.stage .phone-bow { animation: show 0.3s 0.65s both; }

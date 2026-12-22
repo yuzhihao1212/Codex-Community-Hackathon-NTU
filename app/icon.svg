@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 8 240 240">
+  <title>Point of You</title>
+  <style>.k{fill:#16151a}@media (prefers-color-scheme:dark){.k{fill:#fff}}</style>
+  <path fill="#b69cff" d="M128 68.13A72 72 0 1 0 128 187.87A72 72 0 0 1 128 68.13z"/>
+  <path class="k" d="M128 68.13A72 72 0 1 1 128 187.87A72 72 0 0 0 128 68.13z"/>
+  <circle class="k" cx="128" cy="128" r="15"/>
+</svg>
