@@ -2,6 +2,16 @@
 
 Newest first. One entry per change that alters behaviour, the interface, data or the process.
 
+## 2026-12-22 · The Professor Is an Extra, Not a Step
+- **From → to:** five steps with a numbered Professor step, reached by the only button on step 3, under the tagline "A professor has the last word" → four steps (Files, Your call, Both sides, Next steps). "Ask a professor" is a quiet button at the bottom left from step 3 on. It raises the phone beside the window without leaving the step, and "See next steps" is the main button. The tagline is now "A professor can weigh in." The thesis in `AGENTS.md` says the comparison is complete without a professor.
+- **Why:** decided in chat on 22 Dec. The old wording and flow read as if a comparison needs a professor's approval, or a mandatory review, before it closes. The review is an add-on for a student who wants a real person's view.
+- **Problem it solves:** a student who never asks a professor still has a complete comparison, and the screens said otherwise. It also failed the thesis's "never over" check.
+- **Why this way:** option A kept five steps, marked step 4 as optional and swapped the buttons. It was about ten lines, but a numbered step still reads as required, so it lost. Taking the professor out of the product was not considered: it's the only view from a person other than the student.
+- **Trade-offs:** nothing numbered implies a required review, and the professor's tokens land on the board the student is already looking at. In return, fewer students may ask once it stops looking required (expected, not measured), the headline no longer says "Dr Tan has answered" (the tokens and the "From Dr Tan" section show it), and the stage script changes. Under 1100 px the phone stays hidden, so the button opens only the link and QR code. Way back: put "Professor" back in `STEPS` in `Shell.tsx` and restore the step 4 branch in `CaseView.tsx`.
+- **Risks to watch:** the pitch leans on the moment the professor's tokens land. A presenter who goes straight to "See next steps" skips the human check. If nobody presses "Ask a professor" in a trial, the button is too quiet.
+- **Verified:** walked in the browser in fake mode at 1440 px: sample, four picks, three rounds, "Ask a professor", sample answer sent, Dr Tan's tokens landed on the board while still on Both sides, next steps showed "From Dr Tan", the button closed the phone. No sideways scroll at 375 px. Lint, types, 28 tests and a production build pass. No live AI call was made. Not checked: a real phone, a screen reader, a projector.
+- **Status:** built in a worktree on `ui-otherwise-style`, then joined by hand with the logo menu and the 3D board on branch `ui-3d-studio`, in PR #2. The menu's tagline follows it. The joined flow was walked again in fake mode at 1440 px and 375 px: four steps, the 3D board, the phone, Dr Tan's chips landing, next steps.
+
 ## 2026-12-22 · The Logo Is the Menu: Two Discs and a Ring
 - **From → to:** the word "counterpart" in the bar, no favicon, and a start page that opened on step 1 with "Try the sample" in the bar → a mark of two overlapping discs and a ring (`components/Logo.tsx`, `app/icon.svg`). The start page opens on that mark at full size as a menu: the lilac disc is "New comparison", the black disc is "Try the sample", and the ring reopens the last case this browser made (it's inert when there is none). "New comparison" pulls the shapes apart into step 1's three circles; pressing the logo in the bar puts them back. Once a visit the logo first shows small beside its name, then grows into the menu.
 - **Why:** asked for in chat on 22 Dec: a logo that animates and turns into a menu, the way OtherWise's does. Option B was picked in chat from two mockups.
@@ -10,7 +20,7 @@ Newest first. One entry per change that alters behaviour, the interface, data or
 - **Trade-offs:** one more press before an empty step 1 (the sample path is still two presses). The sample button left the bar. About 60 lines of CSS and 50 of TSX. The last case is one id kept in this browser's `localStorage`. On phones the three circles now always share one row and are smaller (32% of the width, was 150 px).
 - **Risks to watch:** two overlapping circles is a common shape (Mastercard uses it in other colours) and no trademark search was done. The opening breaks "nothing moves by itself" once a visit; `AGENTS.md` now names that exception. The ring can point at a case that's gone, and then the case page shows its error. The 3D studio being mocked up for this screen would need the menu rebuilt.
 - **Verified:** in the browser in fake mode at 1211 px and 375 px: the opening, the menu, New comparison, back through the logo, Try the sample, Compare projects, and the ring reopening that case. No sideways scroll at 375 px, no console errors. Lint, types, 28 tests and a production build pass. Not checked: a real phone, Safari or Firefox, a screen reader, a full keyboard walk-through, and the reduced-motion path (read in code only). No live AI call was made.
-- **Status:** built on branch `ui-3d-studio`, not committed. Mockup shown in chat.
+- **Status:** committed `705a32a` on branch `ui-3d-studio`, in PR #2. Mockup shown in chat.
 
 ## 2026-12-22 · Counterpart Becomes Point of You
 - **From → to:** Counterpart (a working name) → Point of You in the bar, the browser tab, the README and `AGENTS.md`. Internal names keep the old word: the package name, the Blobs store `counterpart` and the preview config.
@@ -20,7 +30,7 @@ Newest first. One entry per change that alters behaviour, the interface, data or
 - **Trade-offs:** said aloud it sounds like "point of view", so the pun only lands in writing. Three words make a longer wordmark than one.
 - **Risks to watch:** a coaching-card brand called Points of You was recalled from memory and not checked; no domain or trademark search was done. Renaming the Blobs store later would orphan stored cases, which is why it was left.
 - **Verified:** a search shows the old name only in the internal names listed above. The tab title was seen in the browser.
-- **Status:** built on branch `ui-3d-studio`, not committed.
+- **Status:** committed `705a32a` on branch `ui-3d-studio`, in PR #2.
 
 ## 2026-12-22 · A Thesis Above the Product Rules
 - **From → to:** seven product rules with nothing written down that ties them together → one thesis at the top of `AGENTS.md`: "You learn to judge by judging. So your view goes first, and every other view is placed beside it, never over it." Three yes/no checks follow it (first, beside, never over). The seven rules are unchanged.
@@ -28,9 +38,9 @@ Newest first. One entry per change that alters behaviour, the interface, data or
 - **Problem it solves:** the rules cover the screens built so far. A new idea none of them names (an AI first guess at the student's picks, a summary that reads like a ruling, a leaderboard) had nothing to be checked against.
 - **Why this way:** a mission paragraph lost, because nobody can check a screen against a paragraph. A thesis about the AI ("the AI argues, code decides") lost, because it describes the pipeline and not what the student gets. Putting it only in the README lost, because agents and teammates read `AGENTS.md` before they build.
 - **Trade-offs:** one test for any new idea, and a reason to give when turning a feature down. In return it rules out things a judge may ask for (an overall score, a ranking, an AI-first quick mode), and it's one more statement to keep true. No code changed. Way back: delete the section.
-- **Risks to watch:** the README tagline says "A professor has the last word", which reads against "never over". It means last in order; reword it if people read it as a ruling. The code, the README and the `AGENTS.md` title still say Counterpart. "You learn to judge by judging" is a claim, not a result: nobody outside the team has used the product, and the Bartholomew et al. (2020) citation in the pipeline entry below is still to verify.
+- **Risks to watch:** the tagline "A professor has the last word" read against "never over"; fixed in "The Professor Is an Extra, Not a Step" above. The code, the README and the `AGENTS.md` title still say Counterpart. "You learn to judge by judging" is a claim, not a result: nobody outside the team has used the product, and the Bartholomew et al. (2020) citation in the pipeline entry below is still to verify.
 - **Verified:** read against the seven product rules and the design rules. Each product rule serves at least one of the three checks and none conflicts. Nothing was run; no test can check this rule.
-- **Status:** built, not committed.
+- **Status:** committed `5422b4b` on branch `ui-otherwise-style`, in PR #2.
 
 ## 2026-12-22 · The PR Check Must Pass Before a Merge
 - **From → to:** the "Lint, types, tests and build" check only reported on a PR → the `main` ruleset now requires it, from GitHub Actions only. A PR with a red or missing check can't merge, for anyone.
@@ -40,7 +50,7 @@ Newest first. One entry per change that alters behaviour, the interface, data or
 - **Trade-offs:** each merge now waits for the run (43 s on the first one, one sample; GitHub bills it as 1 minute). If Actions is down or the workflow breaks, nothing merges until the rule is edited. A green check can still be stale against a newer `main`. Way back: remove the status-check rule under Settings → Rules, which the repo owner can do in seconds.
 - **Risks to watch:** PR #1 must merge first. Until the workflow is on `main`, any other PR never gets the check and stays blocked. Renaming the job in `checks.yml` breaks the match with the ruleset; change both together.
 - **Verified:** the ruleset reads back with both rules and zero bypass actors; PR #1 shows the check as passed and its merge state as clean. Not tested: a red check actually blocking a merge.
-- **Status:** live on GitHub (ruleset `30188431`). This log entry is not committed.
+- **Status:** live on GitHub (ruleset `30188431`). This log entry was committed in `58b821c`.
 
 ## 2026-12-22 · Every Pull Request Runs Lint, Types, Tests and a Build
 - **From → to:** nothing ran on a PR → `.github/workflows/checks.yml` runs `npm ci`, lint, the type check, the tests and a production build on every pull request, on Node 22. The check reports on the PR but does not block the merge yet.
@@ -50,7 +60,7 @@ Newest first. One entry per change that alters behaviour, the interface, data or
 - **Trade-offs:** each push to a PR spends GitHub Actions minutes on a private repo (expected 1 to 2 minutes a run, not measured). One more file to maintain, and the action versions (`checkout@v7`, `setup-node@v7`) will age. Until it is required, a red check is only a warning. Way back: delete the workflow file.
 - **Risks to watch:** a green check goes stale when `main` moves after the PR's last push, so two PRs that each pass can still break `main` together; requiring branches to be up to date closes that, at the cost of a re-sync before each merge. The tests run TypeScript directly under `node`, which Node 22 only does without a flag from 22.18 on. If the first run fails for that reason, move CI and Netlify to Node 24 together. Never set `FAKE_AI=false` or add a model key to this workflow.
 - **Verified:** on a laptop with Node 26, on the `ui-otherwise-style` working tree: the lock file is in sync, lint, types and the build pass, 28 tests pass. Both actions' inputs were read from their current releases. Not verified: any run on GitHub, anything on Node 22.
-- **Status:** committed `413156d` on branch `add-pr-checks`, open as PR #1, not merged. First run green on Node 22.24.0 in 43 s. Now required: see "The PR Check Must Pass Before a Merge" above.
+- **Status:** merged in PR #1 (`227c681`). First run green on Node 22.24.0 in 43 s. Now required: see "The PR Check Must Pass Before a Merge" above.
 
 ## 2026-12-22 · Christmas Pixel Art, a Different Detail on Each Step
 - **From → to:** no decoration → one hand-drawn pixel detail per step, each different: a Santa hat on the "Your project" circle with a tree and present at the foot of Files; two baubles hanging from the top of Your call; two snowmen standing on the advocates' cards and facing each other on Both sides, one in a lilac scarf and one in a black scarf to match the two projects; a bow on the professor's phone; a present on the "Worth borrowing" card on Next steps. All of it is in `components/Festive.tsx` behind one `FESTIVE` switch.
@@ -60,7 +70,7 @@ Newest first. One entry per change that alters behaviour, the interface, data or
 - **Trade-offs:** adds red, green and gold to a one-accent interface, on purpose and only in the sprites. About 150 lines to keep. The snowmen and baubles hide below 720 px wide. Way back: set `FESTIVE` to `false`.
 - **Risks to watch:** left on after the season it looks stale; switch it off in January. If a sprite ever covers a label or a control, move it.
 - **Verified:** seen in the browser at 1440 px on all five steps and on the phone frame, in fake mode. Types, lint, 28 tests and a production build pass. Not checked: a projector, a real phone.
-- **Status:** built on branch `ui-otherwise-style`, not committed.
+- **Status:** committed `58b821c` on branch `ui-otherwise-style`, in PR #2.
 
 ## 2026-12-22 · One Board with Tokens, in Five Steps, Professor on a Phone
 - **From → to:** a three-column spread in white, black and yellow, with arrows down the middle and a serif for students' words → five steps (Files, Your call, Both sides, Professor, Next steps) around one board where you, the AI and each professor place a token. The professor's page runs in a phone frame beside the board. Lilac accent, soft greys, one system typeface. The start page now treats the first project as the student's own, so the "Neither" choice is gone from the screen (the API still accepts it).
@@ -70,7 +80,7 @@ Newest first. One entry per change that alters behaviour, the interface, data or
 - **Trade-offs:** the whole story fits one screen and the professor step needs no second window. In return, the advocates' text is one press away, the strict three-colour rule is gone (greys and a wash are back), and Avenir Next only exists on Apple devices, so other machines get a close fallback. The phone frame hides under 1100 px wide. A demo-only "Fill a sample answer" button appears on the professor's page for the sample case.
 - **Risks to watch:** the phone frame is an `iframe` of our own page, so a header that forbids framing would blank it on a host. A sample review is saved under the name "Dr Tan" with the field marked "sample reviewer"; never present it as a real person's view.
 - **Verified:** 28 tests, types, lint and a production build pass. Walked in the browser in fake mode at 1440 px: sample, four picks, three rounds, phone, sample answer sent, tokens landed, next steps. No sideways scroll at 375 px on the start and board screens. Not checked: a real phone, a projector, Windows or Android fonts, a screen reader. No live AI call was made.
-- **Status:** built on branch `ui-otherwise-style`, not committed.
+- **Status:** committed `58b821c` on branch `ui-otherwise-style`, in PR #2.
 
 ## 2026-12-22 · Every Change to Main Goes Through a Pull Request
 - **From → to:** anyone with write access could push straight to `main` → a GitHub ruleset ("Require a pull request on main") blocks direct pushes. Work goes on a branch and merges through a PR. No approval is needed and nobody can bypass it, the repo owner included.
@@ -80,7 +90,7 @@ Newest first. One entry per change that alters behaviour, the interface, data or
 - **Trade-offs:** every change costs a branch, a push and a PR, about a minute more than a direct push. It does not stop merge conflicts: two branches that edit the same lines still conflict, only now GitHub shows it on the PR before it reaches `main`. With no approval and no CI, a broken change can still merge. Way back: set the ruleset to disabled in Settings → Rules, or raise approvals to 1.
 - **Risks to watch:** long-lived branches drifting apart (this repo has all its styling in one `app/globals.css`). If a PR breaks `main`, add a CI check that runs the tests and require it.
 - **Verified:** the ruleset reads back as active on `main` through the GitHub API, with zero bypass actors. Not tested: an actual rejected push.
-- **Status:** live on GitHub (ruleset `30188431`). This log entry is not committed.
+- **Status:** live on GitHub (ruleset `30188431`). This log entry was committed in `58b821c`.
 
 ## 2026-12-22 · A Hand-Written Sample Case for the Demo, No Deploy Today
 - **From → to:** fake mode built thin answers for every case, and the plan was to deploy with live AI → the sample case now gets a hearing written by hand, `npm run stage` holds each round for 1.5 s, and the demo runs from a laptop. The Netlify deploy and the live AI run are both put off.

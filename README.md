@@ -1,6 +1,6 @@
 # Point of You
 
-**You judge first. AI argues both sides. A professor has the last word.**
+**You judge first. AI argues both sides. A professor can weigh in.**
 
 A student uploads a project brief and two projects. They pick the stronger project on each criterion before any AI speaks. Two AI advocates then argue one project each, quoting only what the project really says. The student sees where their own call and the AI's differ, gets one next step per criterion, and can send the pair to a professor, who answers before seeing the AI's view.
 
@@ -17,7 +17,7 @@ Built at the Codex Community Hackathon, Singapore, 22 Dec 2026.
 | 3 | AI, two advocates | Each argues for one project and must quote it word for word | `runAdvocates` |
 | 4 | AI, two advocates | Each answers the other once, then names one thing its own project could learn | `runRebuttals` |
 | 5 | AI, then code | The comparison runs twice with the projects in swapped places. Code keeps a call only if it held both times | `runVerdicts`, `reconcile` in `lib/checks.ts` |
-| 6 | Professor | Opens a link, sees only the brief and both projects, and answers. Then the AI's view is shown | `reviewerView`, `addReview` |
+| 6 | Professor, only if the student asks | Opens a link, sees only the brief and both projects, and answers. Then the AI's view is shown | `reviewerView`, `addReview` |
 
 The AI argues; code decides what is kept:
 
@@ -51,7 +51,7 @@ npm run demo
 npm run stage
 ```
 
-This is the dev server in fake mode with each round held for 1.5 s, so an audience can see the three rounds happen. Press **Try the sample**, then **Compare projects**. The sample case has a hand-written hearing (`lib/sample-hearing.ts`), so it reads like a real comparison with no AI call, no key and no network. Go through the steps with the button at the bottom right. On step 4 the professor's phone appears beside the board: press **Fill a sample answer** in it, then **Send feedback**, and the professor's tokens land on the board. Use a window at least 1100 px wide, or the phone is hidden.
+This is the dev server in fake mode with each round held for 1.5 s, so an audience can see the three rounds happen. Press **Try the sample**, then **Compare projects**. The sample case has a hand-written hearing (`lib/sample-hearing.ts`), so it reads like a real comparison with no AI call, no key and no network. On Both sides, press **Ask a professor** at the bottom left and the professor's phone appears beside the board: press **Fill a sample answer** in it, then **Send feedback**, and the professor's tokens land on the board. Then press **See next steps** at the bottom right. Use a window at least 1100 px wide, or the phone is hidden.
 
 The screen labels these as sample answers. Say so if a judge asks: the pipeline for live AI is built and tested against a stand-in model, and hasn't yet run against a real one.
 
@@ -98,12 +98,12 @@ Things to know before the demo:
 | Page | Who | What it does |
 |---|---|---|
 | `/` | Student | The logo as a menu (new comparison, the sample, your last case), then step 1: fill three circles with your project, the brief and the other project |
-| `/case/:id` | Student | Steps 2 to 5: judge each criterion, hear both sides, ask a professor, see what to do next |
+| `/case/:id` | Student | Steps 2 to 4: judge each criterion, hear both sides, see what to do next. Asking a professor is optional, from step 3 on |
 | `/review/:key` | Professor | Read both projects, pick and write feedback, then see the student's and the AI's view |
 
 Everything sits on one board: a row per criterion and a column for each answer. You, the AI and each professor put a token where you stand, so agreement shows as tokens sitting together. Press a criterion to read what each advocate quoted.
 
-On step 4 the professor's page runs in a phone frame beside the board. When they send their answer, their tokens land on the board within about two seconds. A QR code and link under the board send the same page to a real phone.
+A professor isn't a step. Press **Ask a professor** and their page opens in a phone frame beside the window, on whichever step you're on. When they send their answer, their tokens land on the board within about two seconds. A QR code and link under the board send the same page to a real phone.
 
 The look is one ink, one accent and soft greys, set in `app/globals.css`. Change `--accent` and `--accent-wash` there to recolour the whole app.
 

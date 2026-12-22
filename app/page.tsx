@@ -17,7 +17,7 @@ type View = "boot" | "intro" | "menu" | "files";
 const EMPTY: Draft = { brief: "", a: { title: "", text: "" }, b: { title: "", text: "" } };
 const LABEL: Record<Slot, string> = { a: "Your project", brief: "The brief", b: "The other project" };
 const ACCEPT = ".txt,.md,text/plain,text/markdown";
-const TAGLINE = "You judge first. AI argues both sides. A professor has the last word.";
+const TAGLINE = "You judge first. AI argues both sides. A professor can weigh in.";
 const OPENED = "poy-opened"; // this visit has seen the logo open
 const LAST = "poy-last-case"; // the case this browser made last
 

@@ -6,7 +6,7 @@ Read `README.md` first for what the product does and how the pipeline runs.
 
 > **You learn to judge by judging.** So your view goes first, and every other view is placed beside it, never over it.
 
-This is what the name Point of You means: the point of view that matters here is yours. The AI and the professor are there to test your view, with quotes you can check. They don't replace it.
+This is what the name Point of You means: the point of view that matters here is yours. The AI is there to test your view, with quotes you can check. A professor is an extra: the student asks for one only if they want a real person's view, and the comparison is complete without it. Neither replaces the student's view, and nothing waits on a professor's approval.
 
 Ask three questions of any new screen, prompt, label or feature. Each needs a yes.
 
@@ -39,7 +39,8 @@ Check every screen, prompt and label against these before calling it done.
 - One ink, one accent and soft greys, set once as CSS variables in `app/globals.css`: `--ink`, `--soft`, `--line`, `--wash`, `--stage`, `--accent`, `--accent-wash`. No second accent, no gradients, no shadows.
 - The accent means "you": your tokens, your project's dot, the step you're on, the answer you pressed. Its pale wash sits behind words quoted from a project. Black is the AI and the other project. An outlined token is a professor.
 - One typeface, the system stack that starts with Avenir Next. No web fonts, so the page looks right with no network.
-- One job per screen, in five steps: Files, Your call, Both sides, Professor, Next steps. The stepper in `Shell` shows where you are. Before step 1 the start page shows the logo as a menu.
+- One job per screen, in four steps: Files, Your call, Both sides, Next steps. The stepper in `Shell` shows where you are. Before step 1 the start page shows the logo as a menu.
+- A professor is never a step. "Ask a professor" is a button the student may press from step 3 on, and no step waits for an answer. Don't number it, and don't put it on the only way forward.
 - Agreement is shown by position: tokens on the board sit together or apart. Don't add a sentence that says who agreed with whom.
 - Rounded cards (16 px), rounded buttons (12 px), round tokens and drop circles.
 - Motion answers an action: a token pops in when a voice answers, the phone rises when you ask a professor. Nothing moves by itself, with one exception: the logo opens into the menu once a visit. `prefers-reduced-motion` turns it all off.
@@ -67,10 +68,10 @@ Check every screen, prompt and label against these before calling it done.
 
 ## Where the Screens Live
 
-- `components/Shell.tsx`: the window, the wordmark, the five-step stepper, and the slot beside the window for the phone.
+- `components/Shell.tsx`: the window, the wordmark, the four-step stepper, and the slot beside the window for the phone.
 - `components/Board.tsx`: `Board` (one row per criterion, one column per answer, a token per voice) and `Detail` (both advocates' quotes and the AI's call for one criterion). The student's and the professor's pages both use them.
-- `app/page.tsx`: the logo menu, then step 1. The menu's two discs and ring are the same three buttons as step 1's drop circles; the `.zone` class (`intro`, `menu`, `files`) moves them. `app/case/[id]/CaseView.tsx`: steps 2 to 5. `app/review/[key]/ReviewView.tsx`: the professor's page.
-- On step 4 the professor's real page runs in a phone frame beside the board (an `iframe` of `/review/:key`), so one screen shows both people.
+- `app/page.tsx`: the logo menu, then step 1. The menu's two discs and ring are the same three buttons as step 1's drop circles; the `.zone` class (`intro`, `menu`, `files`) moves them. `app/case/[id]/CaseView.tsx`: steps 2 to 4, and the "Ask a professor" button. `app/review/[key]/ReviewView.tsx`: the professor's page.
+- When the student asks a professor, the professor's real page runs in a phone frame beside the window (an `iframe` of `/review/:key`), so one screen shows both people.
 - All styling is in `app/globals.css`. There are no CSS modules and no Tailwind.
 
 ## Good Next Tasks

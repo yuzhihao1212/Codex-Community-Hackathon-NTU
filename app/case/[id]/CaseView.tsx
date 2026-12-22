@@ -1,7 +1,8 @@
 "use client";
 
-// The student's page, steps 2 to 5: judge, hear both sides, ask a professor, see what to do next.
-import { Check, Loader2, Smartphone } from "lucide-react";
+// The student's page, steps 2 to 4: judge, hear both sides, see what to do next.
+// Asking a professor is an extra, open from step 3 on. It isn't a step and nothing waits on it.
+import { Check, Loader2, Smartphone, UserPlus, X } from "lucide-react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -58,6 +59,8 @@ export function CaseView({ id }: { id: string }) {
     window.scrollTo({ top: 0 });
   };
   const [chosen, setChosen] = useState<string | null>(null);
+  /** The professor's phone and link are out. The student opens them; they never open by themselves. */
+  const [asking, setAsking] = useState(false);
   const running = useRef(false);
 
   /** Runs whichever rounds are left, one request each, showing each as it lands. */
@@ -95,9 +98,9 @@ export function CaseView({ id }: { id: string }) {
     if (!done) return;
     const timer = setInterval(() => {
       if (document.visibilityState === "visible") api<Case>(`/cases/${id}`).then(setCase).catch(() => {});
-    }, at === 4 ? 1500 : 4000);
+    }, asking ? 1500 : 4000);
     return () => clearInterval(timer);
-  }, [done, id, at]);
+  }, [done, id, asking]);
 
   async function judge() {
     if (!c) return;
@@ -166,15 +169,13 @@ export function CaseView({ id }: { id: string }) {
   const waitingOn = ROUNDS.findIndex(({ step }) => !c.hearing[step]);
   const total = c.criteria.length;
 
-  const headline = at === 5 ? "What to do next"
-    : at === 4 ? (c.reviews.length === 0 ? "Ask a professor"
-      : c.reviews.length === 1 ? `${c.reviews[0].name} has answered` : `${c.reviews.length} professors have answered`)
+  const headline = at === 4 ? "What to do next"
     : !done ? "Hearing both sides"
     : apart.length === 0 ? `You and the AI agree on all ${total}`
     : `You and the AI differ on ${apart.length} of ${total}`;
 
   const reviewUrl = typeof window === "undefined" ? "" : `${window.location.origin}/review/${c.reviewKey}`;
-  const phone = at === 4 && (
+  const phone = done && asking && (
     <aside className="phone" aria-label="The professor's phone">
       <div className="phone-cap"><Smartphone size={18} aria-hidden />Professor answering</div>
       <div className="phone-body">
@@ -187,10 +188,9 @@ export function CaseView({ id }: { id: string }) {
   const other = (side: Side): Side => (side === "a" ? "b" : "a");
 
   return (
-    <Shell step={done ? at : 3} reach={done ? 5 : 0} onStep={setAt} side={phone}
+    <Shell step={done ? at : 3} reach={done ? 4 : 0} onStep={setAt} side={phone}
       end={verdicts && verdicts[0]?.source !== "ai" && <span className="pill">{SOURCE[verdicts[0].source]}</span>}>
       <h1>{headline}</h1>
-      {at === 4 && <p className="lede">They read both projects and answer before seeing your picks or the AI&apos;s.</p>}
       {!done && (
         <ol className="rounds" aria-live="polite">
           {ROUNDS.map(({ step, doing }, i) => (
@@ -211,12 +211,12 @@ export function CaseView({ id }: { id: string }) {
         </div>
       )}
 
-      {at !== 5 && (
+      {at === 3 && (
         <>
           <Board key="board" criteria={c.criteria} projects={c.projects} tokens={tokens}
             selected={advocates ? selected.id : undefined} onSelect={advocates ? setChosen : undefined} />
           <Detail criterion={selected} projects={c.projects} hearing={c.hearing} mine={c.mine} festive={at === 3} />
-          {at === 3 && rebuttals && (
+          {rebuttals && (
             <details className="read" style={{ marginTop: 24 }}>
               <summary>How each advocate answered the other</summary>
               <div className="sides" style={{ marginTop: 12 }}>
@@ -229,11 +229,10 @@ export function CaseView({ id }: { id: string }) {
               </div>
             </details>
           )}
-          {at === 4 && reviewUrl && <Share url={reviewUrl} />}
         </>
       )}
 
-      {at === 5 && verdicts && (
+      {at === 4 && verdicts && (
         <>
           {sides.map((side) => (
             <section className="section" key={side} style={{ marginTop: 8 }}>
@@ -275,12 +274,21 @@ export function CaseView({ id }: { id: string }) {
         </>
       )}
 
+      {done && asking && (
+        <section className="ask" id="ask" aria-label="Ask a professor">
+          <p className="small soft">A professor reads both projects and answers before seeing your picks or the AI&apos;s.</p>
+          {reviewUrl && <Share url={reviewUrl} />}
+        </section>
+      )}
+
       {done && (
         <div className="foot">
-          <span />
-          {at === 3 && <button type="button" className="btn" onClick={() => setAt(4)}>Ask a professor</button>}
-          {at === 4 && <button type="button" className="btn" onClick={() => setAt(5)}>See next steps</button>}
-          {at === 5 && <Link href="/" className="btn line">Start a new comparison</Link>}
+          <button type="button" className="btn line" aria-expanded={asking} aria-controls="ask" onClick={() => setAsking(!asking)}>
+            {asking ? <X size={18} aria-hidden /> : <UserPlus size={18} aria-hidden />}
+            {asking ? "Close the professor\u2019s page" : "Ask a professor"}
+          </button>
+          {at === 3 && <button type="button" className="btn" onClick={() => setAt(4)}>See next steps</button>}
+          {at === 4 && <Link href="/" className="btn line">Start a new comparison</Link>}
         </div>
       )}
     </Shell>
