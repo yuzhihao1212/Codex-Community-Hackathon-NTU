@@ -15,6 +15,13 @@ export const SAMPLE_ADVOCATES: Record<Side, AdvocateCase> = {
     side: "a", droppedQuotes: 0, source: "fake",
     opening: "QueueLess started by standing in the queue with a stopwatch. It knows who has the problem and how bad it gets.",
     points: [
+      // Testing comes first: the hearing stages the point the student's own advocate leads with.
+      {
+        criterionId: "C3",
+        claim: "The estimate is covered by tests, and the team says plainly what is still untested.",
+        keys: ["22 unit tests"],
+        quotes: ["We wrote 22 unit tests for the estimate and all of them pass."],
+      },
       {
         criterionId: "C1",
         claim: "The team measured the problem before building anything: real students, real queues, real numbers.",
@@ -28,11 +35,6 @@ export const SAMPLE_ADVOCATES: Record<Side, AdvocateCase> = {
         criterionId: "C2",
         claim: "The design is small on purpose, and its one big choice comes with a reason.",
         quotes: ["We chose taps over cameras because cameras raised privacy concerns with the canteen manager."],
-      },
-      {
-        criterionId: "C3",
-        claim: "The estimate is covered by tests, and the team says plainly what is still untested.",
-        quotes: ["We wrote 22 unit tests for the estimate and all of them pass."],
       },
       {
         criterionId: "C4",
@@ -59,9 +61,10 @@ export const SAMPLE_ADVOCATES: Record<Side, AdvocateCase> = {
       {
         criterionId: "C3",
         claim: "A real trial found a real bug, and the fix began with a test that failed first.",
+        keys: ["time zone bug", "a test that failed"],
         quotes: [
-          "We ran a two-week trial with 18 students in one course.",
           "Two loans went wrong because the reminder arrived after the due date, and we traced that to a time zone bug, wrote a test that failed, then fixed it.",
+          "We ran a two-week trial with 18 students in one course.",
         ],
       },
       {
@@ -77,14 +80,12 @@ export const SAMPLE_REBUTTALS: Record<Side, Rebuttal> = {
   a: {
     side: "a", source: "fake",
     reply: "A survey in a group chat tells you books cost too much. It doesn't tell you anyone will lend one. ShelfShare's own trial shows the gap: 31 replies, 11 loans, and the team says it never found out why.",
-    keys: ["31 replies, 11 loans"],
     learn: "Run a trial with real users, as ShelfShare did. One lunch rush with a stall owner would answer the question QueueLess left open.",
     learnCriterionId: "C3",
   },
   b: {
     side: "b", source: "fake",
     reply: "Twenty-two passing tests show the sums are right. They can't show that a stall owner will tap during a rush, and QueueLess says so itself. ShelfShare's evidence comes from people using it.",
-    keys: ["tap during a rush"],
     learn: "Talk to users before building, as QueueLess did. Fourteen interviews and 60 timed queues say more than a group-chat survey.",
     learnCriterionId: "C1",
   },
@@ -105,7 +106,7 @@ export const SAMPLE_VERDICTS: Verdict[] = [
   },
   {
     criterionId: "C3", upperHand: "b", stable: true, source: "fake",
-    reason: "ShelfShare's trial found a bug, and its fix began with a test that failed. All 22 of QueueLess's tests pass, and none of them checks whether stall owners will tap.",
+    reason: "ShelfShare's trial found a bug, and its fix began with a test that failed. All 22 of QueueLess's tests pass, and none of them checks whether a stall owner will tap in a lunch rush.",
     nextStepA: "Run one lunch rush with a real stall owner and count the taps they miss.",
     nextStepB: "Add a test for each loan that went wrong, then rerun the trial with a second course.",
   },

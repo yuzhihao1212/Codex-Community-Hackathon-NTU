@@ -41,7 +41,8 @@ test("the sample case gets its hand-written hearing, and every part of it points
   for (const step of ["advocates", "rebuttals", "verdicts"]) c = await runStep(c.id, step);
   const ids = c.criteria.map((x) => x.id);
   for (const side of ["a", "b"] as const) {
-    assert.deepEqual(c.hearing.advocates![side].points.map((p) => p.criterionId), ids);
+    // Every criterion once. The order is the advocate's own: it leads with the point the hearing stages.
+    assert.deepEqual(c.hearing.advocates![side].points.map((p) => p.criterionId).sort(), ids);
     assert.ok(ids.includes(c.hearing.rebuttals![side].learnCriterionId));
   }
   assert.deepEqual(c.hearing.verdicts!.map((v) => v.criterionId), ids);

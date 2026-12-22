@@ -2,6 +2,16 @@
 
 Newest first. One entry per change that alters behaviour, the interface, data or the process.
 
+## 2026-12-22 · The Demo Tells One Story: Testing
+- **From → to:** the hearing staged "Problem and users", where the student and the AI agree, while the pitch opens on testing. Now the hearing stages the point the student's own advocate leads with, and the sample leads with testing. In the professor's page after sending, the professor's chips are outlined and the student's are lilac, as on the student's board. Only quotes leave key-word chips; replies leave none. The AI's reason in the detail is larger. Five pitch lines now match the product.
+- **Why:** a fresh judge (Opus subagent that saw only the pitch, README and 13 screens, 22 Dec) found the story switched rows, two lilac "You" chips meant different people, a reply's chip put ShelfShare's numbers under QueueLess, and pitch lines contradicted the README. ZhiHao asked to fix all of it (chat).
+- **Problem it solves:** the audience was asked about 22 tests against a trial, then watched an argument about interviews.
+- **Why this way:** picking the row where student and AI differ lost: the AI's call isn't back when the hearing starts. Hiding the board while the professor answers lost for today: the phone is a staging device, and the professor's real page shows nothing until they send.
+- **Trade-offs:** the staged row now depends on the order an advocate gives its points, which a live model may not make meaningful. The piles are smaller (1 chip against 2).
+- **Risks to watch:** step 2's project cards still clip the testing facts below the fold, and the last screen is still a to-do list; both are open.
+- **Verified:** in the browser on fake data: the hearing staged testing (22 unit tests, then the time zone bug), its AI call showed You and AI apart, the detail's AI line read "in a lunch rush" in larger type, and the phone showed the professor outlined and the student lilac. 29 tests pass, one updated because point order now carries meaning. Not checked: 375 px wide, a live case.
+- **Status:** built on `ui-3d-studio`, not committed.
+
 ## 2026-12-22 · Hearing Lines Wait for Next, and Their Key Words Collect
 - **From → to:** each line of the hearing left after 2 s and the next replaced it. Now a line stays until the student presses Next (Space or Enter work: Next takes the keyboard). Its key words are underlined, and on Next they fly out and collect under the disc of the advocate who said them. The last press is "See the board".
 - **Why:** ZhiHao found the hearing too fast to read (chat, 22 Dec), then proposed lifting key words into a list so things visibly happen. They picked this over each whole line dropping into a list.

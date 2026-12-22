@@ -16,5 +16,5 @@ test("every key word in the sample hearing is word for word in the line it's lif
       assert.ok(SAMPLE_REBUTTALS[side].reply.includes(key), key);
     }
   }
-  assert.ok(seen >= 4, "each line on stage has key words to lift");
+  assert.ok(seen >= 3, "the quotes on stage have key words to lift");
 });

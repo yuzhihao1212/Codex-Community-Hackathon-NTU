@@ -66,8 +66,9 @@ export function ReviewView({ reviewKey, answeredAs }: { reviewKey: string; answe
 
   if (view.answered) {
     const tokens: Token[] = [
-      { id: "you", label: "You", name: "Your answer", kind: "you", picks: view.review.picks },
-      ...(view.studentPicks ? [{ id: "student", label: "St", name: "The student's call", kind: "prof" as const, picks: view.studentPicks }] : []),
+      // Same colours as the student's board, since both can be on one screen: the outline is the professor, lilac is the student.
+      { id: "you", label: "You", name: "Your answer", kind: "prof", picks: view.review.picks },
+      ...(view.studentPicks ? [{ id: "student", label: "St", name: "The student's call", kind: "you" as const, picks: view.studentPicks }] : []),
       ...aiToken(view.hearing),
     ];
     const selected = view.criteria.find((x) => x.id === chosen) ?? view.criteria[0];

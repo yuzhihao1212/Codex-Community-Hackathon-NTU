@@ -93,7 +93,10 @@ export function Rounds({ c, stuck, onEnd }: {
 
   // One criterion is argued on stage: the first that both advocates found words for. The board shows the rest.
   const quoted = (side: Side, id: string) => advocates?.[side].points.find((p) => p.criterionId === id && p.quotes.length > 0);
-  const criterion = c.criteria.find((x) => quoted("a", x.id) && quoted("b", x.id)) ?? c.criteria[0];
+  // It's the point the student's own advocate leads with, so the stage argues what that side thinks matters most.
+  const own: Side = c.mine ?? "a";
+  const led = advocates?.[own].points.find((p) => quoted("a", p.criterionId) && quoted("b", p.criterionId));
+  const criterion = c.criteria.find((x) => x.id === led?.criterionId) ?? c.criteria[0];
   const verdict = verdicts?.find((v) => v.criterionId === criterion.id);
   const speaker = beat < 0 ? null : SPEAKER[beat];
   const round = beat < 2 ? 0 : beat < 4 ? 1 : 2;
@@ -136,7 +139,7 @@ export function Rounds({ c, stuck, onEnd }: {
     line = (
       <div className={`card spar-say ${speaker}`} key={beat}>
         <div className="who">
-          <span className="spar-sr">For {c.projects[speaker].title}, answering</span>
+          <span className="spar-sr">For {c.projects[speaker].title}, </span>Answering {c.projects[speaker === "a" ? "b" : "a"].title}
           <span className="pill plain" style={{ marginLeft: "auto" }}>{SOURCE[rebuttals[speaker].source]}</span>
         </div>
         <p>{marked(rebuttals[speaker].reply, rebuttals[speaker].keys)}</p>

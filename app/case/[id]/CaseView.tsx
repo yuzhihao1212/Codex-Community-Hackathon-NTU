@@ -183,7 +183,7 @@ export function CaseView({ id }: { id: string }) {
   const reviewUrl = typeof window === "undefined" ? "" : `${window.location.origin}/review/${c.reviewKey}`;
   const phone = done && asking && (
     <aside className="phone" aria-label="The professor's phone">
-      <div className="phone-cap"><Smartphone size={18} aria-hidden />Professor answering</div>
+      <div className="phone-cap"><Smartphone size={18} aria-hidden />Professor’s phone</div>
       <div className="phone-body">
         <div className="phone-frame"><iframe src={`/review/${c.reviewKey}`} title="The professor's page" /></div>
         <Sprite name="bow" px={4} className="phone-bow" />
