@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/components/api";
 import { Board, Detail, aiToken, initials } from "@/components/Board";
 import type { Token } from "@/components/Board";
+import { DemoFill } from "@/components/DemoFill";
 import { FESTIVE, Sprite } from "@/components/Festive";
 import { ROUNDS, Rounds } from "@/components/Rounds";
 import { Shell } from "@/components/Shell";
@@ -123,8 +124,14 @@ export function CaseView({ id }: { id: string }) {
 
   if (!c.studentPicks) {
     const mine: Token = { id: "you", label: "You", name: "Your call", kind: "you", picks };
+    // The demo F picks as the stage script does: your own project on every row but the second.
+    const own: Side = c.mine ?? "a", other: Side = own === "a" ? "b" : "a";
+    const fill = () => {
+      setPicks((now) => ({ ...Object.fromEntries(c.criteria.map((x, i) => [x.id, i % 4 === 1 ? other : own])), ...now }));
+      setMissing([]);
+    };
     return (
-      <Shell step={2}>
+      <Shell step={2} end={<DemoFill onFill={fill} />}>
         <h1>Which is stronger?</h1>
         <div className="docs">
           {(["a", "b"] as Side[]).map((side) => (

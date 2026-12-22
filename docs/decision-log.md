@@ -2,6 +2,26 @@
 
 Newest first. One entry per change that alters behaviour, the interface, data or the process.
 
+## 2026-12-22 · Hearing Lines Wait for Next, and Their Key Words Collect
+- **From → to:** each line of the hearing left after 2 s and the next replaced it. Now a line stays until the student presses Next (Space or Enter work: Next takes the keyboard). Its key words are underlined, and on Next they fly out and collect under the disc of the advocate who said them. The last press is "See the board".
+- **Why:** ZhiHao found the hearing too fast to read (chat, 22 Dec), then proposed lifting key words into a list so things visibly happen. They picked this over each whole line dropping into a list.
+- **Problem it solves:** the sample lines are 31 to 37 words, about 8 to 10 s of reading, and they stayed for 2 s. Whatever you hadn't read was gone.
+- **Why this way:** a timer sized to each line lost: any timer is wrong for someone, and it would stretch a stage run to about 45 s. AI-written takeaways lost: they'd be claims with no quote. Key words must be in the line word for word; the screen ignores any that aren't, and a test checks the sample's.
+- **Trade-offs:** five presses where there were none, and the hearing no longer plays by itself. Key words are hand-marked for the sample only; a live case has none, so its whole quote lands as the chip (clipped to three lines) and replies leave nothing. Asking the model for key words is a prompt change not made here.
+- **Risks to watch:** two piles can read as a score. Each side speaks twice, so they stay near even, and there are no counts; never add one. The round loaders now move only while the AI is working on that round.
+- **Verified:** in the browser on fake data: a line stayed until pressed, Space turned all five pages, chips landed under the right disc (lilac for quotes, grey for replies), a non-sample case kept its whole quote, and the chip was mid-flight right after the press. Types, lint and 29 tests pass. Not checked: 375 px wide, reduced motion, a live case.
+- **Status:** built on `ui-3d-studio`, not committed.
+
+## 2026-12-22 · A Dashed F Fills the Screen for Demo Runs
+- **From → to:** a run-through meant pressing Try the sample, picking four rows by hand and pressing "Fill a sample answer" on the professor's page. Now a dashed F in the bar fills the screen it's on: step 1 (brief and both projects), step 2 (the stage script's four picks) and the professor's page (name, picks, both feedback boxes). The F key does the same outside a text box. It replaces "Fill a sample answer".
+- **Why:** ZhiHao asked for a quick way to fill each text box while testing (chat, 22 Dec). They picked one F per screen over an F on every box.
+- **Problem it solves:** every test run and rehearsal repeated the same typing and clicking, and a used case can't be replayed because picks are final.
+- **Why this way:** an F on every box lost: step 1 alone would take six presses, and it adds five or more controls. An auto-run of the whole flow lost: it would skip the student judging first, which is the product's point.
+- **Trade-offs:** fills all or nothing, so mixing your own text with sample text means editing after. It only fills what's empty and never overwrites. One extra request (`/api/demo`) per page load.
+- **Risks to watch:** it shows in fake mode only, plus the sample case's professor page as before. If a judge asks what F is, say it's a demo helper. With the phone beside the board, the F key doesn't reach the phone: click the F in it.
+- **Verified:** in the browser on fake data: F key on step 1 filled all three circles, F key on step 2 gave QueueLess, ShelfShare, QueueLess, QueueLess, and the F in the professor's phone filled four picks and four boxes. Types, lint and tests pass. Not checked: a live-mode server hiding the button, 375 px wide.
+- **Status:** built on `ui-3d-studio`, not committed.
+
 ## 2026-12-22 · Each Round Gets Its Own Small Christmas Loader
 - **From → to:** one spinner in the round list while a round was out, and an empty circle before it → each round's mark holds its own ink drawing: two baubles bobbing (the advocates), a snowball thrown across (the replies), a bauble swinging (the compare). It moves while its round is on stage, holds still before, and becomes the tick after. The "Reading the brief" button gets a turning snowflake. The marks grew from 28 to 34 px to fit.
 - **Why:** asked for in chat on 22 Dec: Christmas loading animations for the AI's stages, so the wait feels interactive. "Five small loaders" picked from a two-option mockup.

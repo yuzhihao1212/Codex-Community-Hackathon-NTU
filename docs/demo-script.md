@@ -32,7 +32,7 @@
 
 ### 0:32–0:55 · Your Call, Then Both Sides
 
-*Operator: pick **QueueLess, ShelfShare, QueueLess, QueueLess** down the four rows, then press **Hear both sides**. Three rounds tick past and the AI's chips drop.*
+*Operator: pick **QueueLess, ShelfShare, QueueLess, QueueLess** down the four rows, then press **Hear both sides**. Each line now waits for you: press **Space** (or **Next**) to turn the page, four times for the four lines, and once more on **See the board**. The underlined words fly under the advocate who said them. Talk over each line, then press.*
 
 > QueueLess is my team. I pick a side on every criterion, and no AI runs until I do.
 >
@@ -48,7 +48,7 @@
 
 ### 1:20–1:42 · Ask a Professor
 
-*Operator: press **Ask a professor** (bottom left). In the phone, press **Fill a sample answer**, then **Send feedback**. The professor's chips land within two seconds.*
+*Operator: press **Ask a professor** (bottom left). In the phone, press the dashed **F** (it fills the sample answer), then **Send feedback**. The professor's chips land within two seconds.*
 
 > I can also ask a professor, who answers before seeing my picks or the AI's. Dr Tan is a sample reviewer today.
 >

@@ -18,6 +18,7 @@ export const SAMPLE_ADVOCATES: Record<Side, AdvocateCase> = {
       {
         criterionId: "C1",
         claim: "The team measured the problem before building anything: real students, real queues, real numbers.",
+        keys: ["14 students", "60 queues"],
         quotes: [
           "We interviewed 14 students outside the canteen at lunch and timed 60 queues over one week.",
           "Nine of the 14 said they had skipped lunch at least once this term because the queue was too long.",
@@ -47,6 +48,7 @@ export const SAMPLE_ADVOCATES: Record<Side, AdvocateCase> = {
       {
         criterionId: "C1",
         claim: "The problem comes from the team's own course, and 31 classmates answered the survey.",
+        keys: ["31 students replied"],
         quotes: ["We ran a survey in our class group chat and 31 students replied, and most of them said books cost too much."],
       },
       {
@@ -75,12 +77,14 @@ export const SAMPLE_REBUTTALS: Record<Side, Rebuttal> = {
   a: {
     side: "a", source: "fake",
     reply: "A survey in a group chat tells you books cost too much. It doesn't tell you anyone will lend one. ShelfShare's own trial shows the gap: 31 replies, 11 loans, and the team says it never found out why.",
+    keys: ["31 replies, 11 loans"],
     learn: "Run a trial with real users, as ShelfShare did. One lunch rush with a stall owner would answer the question QueueLess left open.",
     learnCriterionId: "C3",
   },
   b: {
     side: "b", source: "fake",
     reply: "Twenty-two passing tests show the sums are right. They can't show that a stall owner will tap during a rush, and QueueLess says so itself. ShelfShare's evidence comes from people using it.",
+    keys: ["tap during a rush"],
     learn: "Talk to users before building, as QueueLess did. Fourteen interviews and 60 timed queues say more than a group-chat survey.",
     learnCriterionId: "C1",
   },
@@ -115,7 +119,7 @@ export const SAMPLE_VERDICTS: Verdict[] = [
 
 /**
  * A reviewer's answer for the sample case, written by hand, so a demo doesn't spend a minute typing.
- * The professor's page offers it as "Fill a sample answer". The field says it's a sample.
+ * The professor's page fills it in when the dashed F is pressed. The field says it's a sample.
  */
 export const SAMPLE_REVIEW = {
   name: "Dr Tan",

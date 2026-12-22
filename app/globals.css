@@ -67,6 +67,7 @@ button { cursor: pointer; }
 .btn.line { background: var(--paper); color: var(--ink); border-color: var(--line); }
 .btn.line:hover { border-color: var(--ink); }
 .btn.dash { border-style: dashed; border-color: var(--ink); padding: 8px 14px; font-size: 14px; }
+.btn.dash.fill { width: 36px; height: 36px; padding: 0; flex: none; }
 .btn[aria-busy="true"] { cursor: progress; }
 .spin { animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }

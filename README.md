@@ -51,7 +51,7 @@ npm run demo
 npm run stage
 ```
 
-This is the dev server in fake mode with each round held for 1.5 s, so an audience can see the three rounds happen. Press **Try the sample**, then **Compare projects**. The sample case has a hand-written hearing (`lib/sample-hearing.ts`), so it reads like a real comparison with no AI call, no key and no network. On Both sides, press **Ask a professor** at the bottom left and the professor's phone appears beside the board: press **Fill a sample answer** in it, then **Send feedback**, and the professor's tokens land on the board. Then press **See next steps** at the bottom right. Use a window at least 1100 px wide, or the phone is hidden.
+This is the dev server in fake mode with each round held for 1.5 s, so an audience can see the three rounds happen. Press **Try the sample**, then **Compare projects**. The sample case has a hand-written hearing (`lib/sample-hearing.ts`), so it reads like a real comparison with no AI call, no key and no network. On Both sides, press **Ask a professor** at the bottom left and the professor's phone appears beside the board: press the dashed **F** in it (it fills the sample answer), then **Send feedback**, and the professor's tokens land on the board. Then press **See next steps** at the bottom right. Use a window at least 1100 px wide, or the phone is hidden.
 
 The screen labels these as sample answers. Say so if a judge asks: the pipeline for live AI is built and tested against a stand-in model, and hasn't yet run against a real one.
 
